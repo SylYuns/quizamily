@@ -41,8 +41,8 @@ Connexion
 
 But : se connecter sans mot de passe.
 
-**Charte « Coucher de soleil » : piste B retenue le 2026-11-24, à coder** (canvas, rangée « Arrivée : connexion » ; sources `docs/maquettes/soleil/Connexion*.dc.html`, paramètre `etat` = `email` | `envoye`). Dans les trois, l'état « lien envoyé » passe en prune (attente), comme sur l'accueil :
-- **Intro animée (décidée le 2026-11-24, à coder)** — maquette `ConnexionIntro.dc.html` (tourne en boucle sur le canvas ; générée par `ConnexionIntro.gen.py`, qui contient la chronologie exacte). Jouée **à chaque arrivée sur l'écran de connexion** ; **un double toucher la passe** (affiche directement l'état final, `ConnexionB`) ; si le téléphone a « Réduire les animations », état final directement. Chronologie (secondes) :
+**Charte « Coucher de soleil » : piste B retenue le 2026-11-24, faite le 2026-11-30** (canvas, rangée « Arrivée : connexion » ; sources `docs/maquettes/soleil/Connexion*.dc.html`, paramètre `etat` = `email` | `envoye`). Dans les trois, l'état « lien envoyé » passe en prune (attente), comme sur l'accueil :
+- **Intro animée (décidée le 2026-11-24, pas codée, report volontaire)** — maquette `ConnexionIntro.dc.html` (tourne en boucle sur le canvas ; générée par `ConnexionIntro.gen.py`, qui contient la chronologie exacte). Jouée **à chaque arrivée sur l'écran de connexion** ; **un double toucher la passe** (affiche directement l'état final, `ConnexionB`) ; si le téléphone a « Réduire les animations », état final directement. Chronologie (secondes) :
   - 0 → 0,35 : le fond seul ;
   - 0,35 → 1,05 : un soleil (jaune `#FFD66B`, deux halos) grandit au centre de l'écran ;
   - 1 → 1,5 : « Quizamily » apparaît en très gros au milieu, sur le soleil ;
@@ -76,7 +76,7 @@ But : démarrer une famille, ou rejoindre celle où l'on a été invité.
 
 **Confiance (exigence de Sylvain, 2026-11-25)** : insister ici sur la sécurité des souvenirs (« Vos souvenirs restent dans la famille… », lien vers la page « Confidentialité ») — message à concevoir, voir `concept.md`, « Confidentialité et confiance ». Idem à la connexion (écran 1) et sur le carton d'invitation (« Rejoindre une famille »).
 
-**Charte « Coucher de soleil » : piste A retenue le 2026-11-24, à coder** (canvas, rangée « Arrivée : créer une famille » ; sources `CreerA.dc.html`, paramètre `etape`, `CreerB.dc.html`, et `FamilleEmbleme.dc.html` avec `progression` pour l'étape 1). Les deux suppriment l'étape « Récapitulatif » (5 étapes au lieu de 6) :
+**Charte « Coucher de soleil » : piste A retenue le 2026-11-24, faite le 2026-11-30** (canvas, rangée « Arrivée : créer une famille » ; sources `CreerA.dc.html`, paramètre `etape`, `CreerB.dc.html`, et `FamilleEmbleme.dc.html` avec `progression` pour l'étape 1). Les deux suppriment l'étape « Récapitulatif » (5 étapes au lieu de 6) :
 - **A « Étapes » — retenue** : barre d'avancement en 5 pastilles (la famille, toi, personnes centrales, leurs enfants, inviter) ; une carte par étape ; les personnes déjà saisies se replient en tuiles « ✎ Modifier » ; la dernière étape fête la famille créée (emblème, confettis, ronds des personnes) et met le lien en avant (« Partager », « Copier ») ;
 - B « La famille se dessine » (non retenue) : l'en-tête montre déjà le nom et l'emblème ; en haut, l'arbre se construit au fil de la saisie (le rond en cours de saisie en pointillés bruns) ; en bas, un panneau avec le formulaire de l'étape ; à la fin, les personnes pas encore inscrites restent en pointillés et le panneau devient l'invitation.
 - Dans les deux : genre en deux pastilles (« une femme », « un homme »), « décédé(e) » en interrupteur ou en pastille, lien de parenté en liste.
@@ -91,7 +91,7 @@ But : démarrer une famille, ou rejoindre celle où l'on a été invité.
 
 ### Rejoindre une famille (depuis un lien d'invitation)
 
-**Charte « Coucher de soleil » : piste A retenue le 2026-11-24, à coder** (canvas, rangée « Arrivée : rejoindre » ; sources `RejoindreA.dc.html`, paramètres `etape` = `invite` | `choix` | `nouveau` et `selection` = `aucune` | `bernard`, et `RejoindreB.dc.html`, non retenue) :
+**Charte « Coucher de soleil » : piste A retenue le 2026-11-24, faite le 2026-11-30** (canvas, rangée « Arrivée : rejoindre » ; sources `RejoindreA.dc.html`, paramètres `etape` = `invite` | `choix` | `nouveau` et `selection` = `aucune` | `bernard`, et `RejoindreB.dc.html`, non retenue) :
 - **A « Carton d'invitation » — retenue** : l'emblème de la famille en grand sur un carton crème à bord pointillé, « Tu es invité·e dans la Famille Chardaire, par Sylvain », les ronds des membres et « déjà 24 souvenirs », puis l'e-mail pour se connecter. Ensuite « Es-tu l'une de ces personnes ? » (retours de Sylvain le 2026-11-24) :
   - une tuile par profil à réclamer (rond, nom, « Enfant de Marie et Jean »), et **en dernier, au même niveau, une tuile « Je ne suis pas dans cette liste »** (rond « + » en pointillés, « Je me présente », flèche) qui ouvre directement « Présente-toi » ;
   - **aucun bouton tant que personne n'est choisi** ; dès qu'on touche une fiche, elle se marque (bord brun, coche) et **un panneau monte du bas** avec un grand bouton brun « C'est moi, Bernard → » (avec le rond de la personne, léger halo jaune pour attirer l'œil) et « Tu reprendras sa place dans l'arbre et ses souvenirs. » ; toucher une autre fiche change le prénom du bouton ;
@@ -143,7 +143,7 @@ Actions :
 - par défaut, le joueur arrive directement sur la dernière famille consultée ;
 - il arrive sur cet écran de choix si **plusieurs familles ont une question en attente**, ou si **une famille autre que la dernière consultée a une question en attente** ;
 - une fois dans une famille, on change de famille par le menu de l'emblème (« Mes familles », voir Règles communes) : l'écran de choix ne sert qu'à l'arrivée.
-- **Charte « Coucher de soleil » : maquetté le 2026-11-24 (piste A retenue, à coder)** — maquette `docs/maquettes/soleil/ChoixFamille.dc.html` :
+- **Charte « Coucher de soleil » : maquetté le 2026-11-24 (piste A retenue), faite le 2026-11-30** — maquette `docs/maquettes/soleil/ChoixFamille.dc.html` :
   - en haut « Bonjour <prénom> », « Du nouveau dans tes familles. » (pas d'emblème en en-tête : on n'est encore dans aucune famille) ; à droite, le **menu bleu-blanc-rouge** (le rond blanc à trois barres de l'ancien accueil, gardé pour cet écran sans famille ; maquette `ChoixFamilleMenu.dc.html`) : prénom, nom et e-mail du joueur, « + Créer une autre famille », « Mon profil » et « Notifications » (plus tard), « Se déconnecter » ;
   - **une carte par famille**, **teintée de la couleur de son emblème** (fond clair de la couleur, bord 3 px de la couleur franche, ombre pleine de la couleur foncée), avec le logo de la famille (le symbole seul, **sans l'étiquette des 2 lettres** : inutile ici à côté du nom, et elle chevauchait la ligne du dessous), le nom et une flèche ; pas de mention « Dernière visite » (retours de Sylvain le 2026-11-24) ;
   - dans la carte, **les actions**, une ligne chacune, avec le **code couleur de l'accueil quelle que soit la couleur de la famille** : brun + soleil = à faire (« Une question t'attend », « N réponses à valider », « La révélation est là », « Une correction proposée sur un de tes souvenirs »), prune + lune = on attend (« Réponse envoyée », « Ta question est en jeu ») ; **valider des réponses est une action, pas une alerte** (précision de Sylvain) ;

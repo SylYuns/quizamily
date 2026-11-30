@@ -6,11 +6,14 @@ import { ActivityIndicator, ScrollView, View } from "react-native";
 
 import { LoginForm } from "@/components/login-form";
 import { S, sunsetBackground } from "@/constants/soleil";
+import { computeFamilyCard } from "@/lib/family-dashboard";
+import { getPersistedFamilyId, listMyFamilies } from "@/lib/my-family";
 import { supabase } from "@/lib/supabase";
 
 export default function ConnexionScreen() {
   const [session, setSession] = useState<Session | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
+  const [destination, setDestination] = useState<"/home" | "/family-choice" | null>(null);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -25,7 +28,41 @@ export default function ConnexionScreen() {
     return () => listener.subscription.unsubscribe();
   }, []);
 
-  if (checkingSession) {
+  useEffect(() => {
+    if (!session) return;
+    let cancelled = false;
+
+    async function resolveDestination() {
+      const userId = session!.user.id;
+      const families = await listMyFamilies(userId);
+      if (cancelled) return;
+      if (families.length <= 1) {
+        setDestination("/home");
+        return;
+      }
+
+      const withAction = await Promise.all(
+        families.map(async (f) => ({
+          familyId: f.familyId,
+          hasAction: (await computeFamilyCard(f.familyId, f.personId)).hasAction,
+        })),
+      );
+      if (cancelled) return;
+      const pending = withAction.filter((f) => f.hasAction);
+      const lastFamilyId = await getPersistedFamilyId(userId);
+      // Écran de choix (écran 3) si plusieurs familles ont une action en attente, ou si une
+      // famille AUTRE que la dernière consultée en a une (docs/ecrans.md, règle du 2026-11-24).
+      const showChoice = pending.length >= 2 || (pending.length === 1 && pending[0].familyId !== lastFamilyId);
+      setDestination(showChoice ? "/family-choice" : "/home");
+    }
+
+    resolveDestination();
+    return () => {
+      cancelled = true;
+    };
+  }, [session]);
+
+  if (checkingSession || (session && !destination)) {
     return (
       <View style={[{ flex: 1, alignItems: "center", justifyContent: "center" }, sunsetBackground]}>
         <ActivityIndicator color={S.action} />
@@ -33,8 +70,8 @@ export default function ConnexionScreen() {
     );
   }
 
-  if (session) {
-    return <Redirect href="/home" />;
+  if (session && destination) {
+    return <Redirect href={destination} />;
   }
 
   return (
