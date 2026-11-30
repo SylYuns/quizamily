@@ -1,12 +1,11 @@
+// Connexion (écran 1, docs/ecrans.md). Charte « Coucher de soleil », piste B (voir login-form.tsx).
 import type { Session } from "@supabase/supabase-js";
 import { Redirect } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator } from "react-native";
+import { ActivityIndicator, ScrollView, View } from "react-native";
 
 import { LoginForm } from "@/components/login-form";
-import { ThemedText } from "@/components/themed-text";
-import { ThemedView } from "@/components/themed-view";
-import { Spacing } from "@/constants/theme";
+import { S, sunsetBackground } from "@/constants/soleil";
 import { supabase } from "@/lib/supabase";
 
 export default function ConnexionScreen() {
@@ -28,9 +27,9 @@ export default function ConnexionScreen() {
 
   if (checkingSession) {
     return (
-      <ThemedView style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
-        <ActivityIndicator />
-      </ThemedView>
+      <View style={[{ flex: 1, alignItems: "center", justifyContent: "center" }, sunsetBackground]}>
+        <ActivityIndicator color={S.action} />
+      </View>
     );
   }
 
@@ -39,17 +38,10 @@ export default function ConnexionScreen() {
   }
 
   return (
-    <ThemedView
-      style={{
-        flex: 1,
-        alignItems: "center",
-        justifyContent: "center",
-        gap: Spacing.three,
-        padding: Spacing.four,
-      }}
-    >
-      <ThemedText type="title">Quizamily</ThemedText>
-      <LoginForm />
-    </ThemedView>
+    <View style={[{ flex: 1 }, sunsetBackground]}>
+      <ScrollView contentContainerStyle={{ padding: 20, paddingTop: 70, paddingBottom: 30, maxWidth: 480, width: "100%", alignSelf: "center" }}>
+        <LoginForm />
+      </ScrollView>
+    </View>
   );
 }
