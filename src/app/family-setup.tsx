@@ -1,7 +1,7 @@
 // Créer une famille (écran 2, docs/ecrans.md), piste A « Étapes » retenue le 2026-11-24
 // (docs/maquettes/soleil/CreerA.dc.html + FamilleEmbleme.dc.html pour l'étape 1) : barre
 // d'avancement en 5 pastilles (la famille, toi, personnes centrales, leurs enfants, inviter),
-// une carte par étape, les personnes déjà saisies repliées en tuiles « ✎ Modifier », pas
+// une carte par étape, les personnes déjà saisies repliées en tuiles « Modifier », pas
 // d'étape « Récapitulatif » (la dernière étape fête la famille créée).
 import * as Clipboard from "expo-clipboard";
 import { router } from "expo-router";
@@ -10,6 +10,7 @@ import { Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View
 import { Path, Svg } from "react-native-svg";
 
 import { EmblemButton } from "@/components/emblem-button";
+import { Icon } from "@/components/icons";
 import { LogoSymbol } from "@/components/logo-symbol";
 import { PersonAvatar } from "@/components/soleil";
 import {
@@ -795,8 +796,9 @@ function DoneTile({
         <Text style={styles.doneTileName}>{name}</Text>
         <Text style={styles.doneTileDetail}>{detail}</Text>
       </View>
-      <Pressable onPress={onEdit}>
-        <Text style={styles.editLink}>✎ Modifier</Text>
+      <Pressable onPress={onEdit} style={styles.editLinkRow}>
+        <Icon name="pencil" size={13} color={S.action} />
+        <Text style={styles.editLink}>Modifier</Text>
       </Pressable>
     </View>
   );
@@ -897,6 +899,7 @@ const styles = StyleSheet.create({
   doneTile: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 22, backgroundColor: "rgba(255,244,232,0.8)", borderWidth: 2, borderColor: S.white },
   doneTileName: { fontSize: 17, fontFamily: FONTS.bodyHeavy, color: S.ink },
   doneTileDetail: { fontSize: 14, fontFamily: FONTS.bodyBold, color: S.inkSoft },
+  editLinkRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   editLink: { fontSize: 14, fontFamily: FONTS.bodyHeavy, color: S.action },
 
   draftCard: { gap: 12, padding: 16, borderRadius: 26, backgroundColor: S.cream, borderWidth: 3, borderColor: S.action, ...solidShadow("rgba(138,58,18,0.25)", 6) },

@@ -12,6 +12,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 
 import { AnswerInput } from "@/components/answer-input";
 import { FamilyHeaderBar } from "@/components/family-header";
+import { Icon } from "@/components/icons";
 import { PersonAvatar } from "@/components/soleil";
 import { FONTS, RADIUS, S, solidShadow, sunsetBackground } from "@/constants/soleil";
 import { parseAnswerValue } from "@/lib/answer-value";
@@ -438,7 +439,8 @@ export default function RespondScreen() {
                     <>
                       <Text style={styles.insetBody}>{ownQuestion.contextText || "Pas encore d'anecdote."}</Text>
                       <Pressable onPress={startEditContext} style={styles.editContextButton}>
-                        <Text style={styles.editContextButtonText}>✎ Modifier l&apos;anecdote</Text>
+                        <Icon name="pencil" size={13} color={S.action} />
+                        <Text style={styles.editContextButtonText}>Modifier l&apos;anecdote</Text>
                       </Pressable>
                       <Text style={styles.hintText}>
                         Profite de la semaine pour enrichir ton souvenir : elle sera dévoilée à la révélation. (Photo et

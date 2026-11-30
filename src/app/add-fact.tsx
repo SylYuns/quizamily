@@ -24,6 +24,7 @@ import {
 import { AnswerInput } from "@/components/answer-input";
 import { FamilyHeaderBar } from "@/components/family-header";
 import { SearchableDropdown } from "@/components/searchable-dropdown";
+import { Icon } from "@/components/icons";
 import { PersonAvatar } from "@/components/soleil";
 import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/constants/categories";
 import { COUNTRIES } from "@/constants/countries";
@@ -993,7 +994,10 @@ export default function AddFactScreen() {
                             <Text style={styles.mineAnswerPill} numberOfLines={1}>
                               Ta réponse : {answer != null ? formatAnswerDisplay(forme.inputKind, answer) : "…"}
                             </Text>
-                            <Text style={styles.modifyLink}>✎ Modifier</Text>
+                            <View style={styles.modifyLinkRow}>
+                              <Icon name="pencil" size={12} color={S.action} />
+                              <Text style={styles.modifyLink}>Modifier</Text>
+                            </View>
                           </View>
                           {justAddedId === f.id && <Text style={styles.addedTag}>Ajouté !</Text>}
                         </Pressable>
@@ -1463,6 +1467,7 @@ const styles = StyleSheet.create({
     fontFamily: FONTS.bodyBold,
     color: S.inkOnGround,
   },
+  modifyLinkRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   modifyLink: { fontSize: 13, fontFamily: FONTS.bodyHeavy, color: S.action },
   addedTag: { fontSize: 12, fontFamily: FONTS.bodyHeavy, color: S.action },
 

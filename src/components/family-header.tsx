@@ -7,6 +7,7 @@ import { router } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { FamilyMenuButton, type FamilyOption } from "@/components/family-menu-button";
+import { Icon } from "@/components/icons";
 import { FONTS, S } from "@/constants/soleil";
 
 export type { FamilyOption };
@@ -28,7 +29,7 @@ export function FamilyHeaderBar(
       <View style={styles.header}>
         {showBack && (
           <Pressable accessibilityLabel="Retour" onPress={onBack ?? (() => router.back())} style={styles.backButton}>
-            <Text style={styles.backChevron}>‹</Text>
+            <Icon name="chevron-left" size={22} color={S.ink} />
           </Pressable>
         )}
         <Text style={styles.title} numberOfLines={1}>
@@ -60,6 +61,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  backChevron: { fontSize: 26, color: S.ink, fontFamily: FONTS.title },
   title: { flex: 1, minWidth: 0, fontFamily: FONTS.title, fontSize: 26, color: S.ink },
 });

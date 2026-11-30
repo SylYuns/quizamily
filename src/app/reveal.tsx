@@ -26,6 +26,7 @@ import {
 import { AnswerInput } from "@/components/answer-input";
 import { DiscussionThread, ReactionsRow, useFactDiscussion } from "@/components/fact-discussion";
 import { FamilyHeaderBar } from "@/components/family-header";
+import { Icon } from "@/components/icons";
 import { PersonAvatar } from "@/components/soleil";
 import { FONTS, RADIUS, S, solidShadow, sunsetBackground } from "@/constants/soleil";
 import { parseAnswerValue } from "@/lib/answer-value";
@@ -759,7 +760,7 @@ export default function RevealScreen() {
                   <Text style={styles.knowledgeTitle}>Tous les souvenirs de {reveal.subjectName}</Text>
                   <Text style={styles.knowledgeSub}>Celui-ci vient de s&apos;y ajouter</Text>
                 </View>
-                <Text style={styles.chevronRight}>›</Text>
+                <Icon name="chevron-right" size={18} color={S.action} />
               </Pressable>
 
               <Pressable
@@ -887,7 +888,6 @@ const styles = StyleSheet.create({
   knowledgeTile: { flexDirection: "row", alignItems: "center", gap: 14, padding: 14, borderRadius: RADIUS.card, backgroundColor: S.knowledge, ...solidShadow() },
   knowledgeTitle: { fontFamily: FONTS.title, fontSize: 17, color: S.ink },
   knowledgeSub: { fontSize: 13, fontFamily: FONTS.bodySemi, color: S.knowledgeInk },
-  chevronRight: { fontSize: 20, color: S.action, fontFamily: FONTS.bodyHeavy },
 
   primaryButton: { minHeight: 50, borderRadius: 25, backgroundColor: S.action, alignItems: "center", justifyContent: "center", ...solidShadow(S.actionShadow, 4) },
   primaryButtonText: { color: S.white, fontFamily: FONTS.bodyHeavy, fontSize: 16 },

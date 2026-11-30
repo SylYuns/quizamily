@@ -9,6 +9,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 
 import { Path, Svg } from "react-native-svg";
 
 import { EmblemButton } from "@/components/emblem-button";
+import { Icon } from "@/components/icons";
 import { LoginForm } from "@/components/login-form";
 import { PersonAvatar } from "@/components/soleil";
 import { FONTS, RADIUS, S, type EmblemColor, type EmblemSymbol, solidShadow, sunsetBackground } from "@/constants/soleil";
@@ -334,7 +335,7 @@ function ChoiceStep({
                 <Text style={styles.tileName}>Je ne suis pas dans cette liste</Text>
                 <Text style={styles.tileDetail}>Je me présente</Text>
               </View>
-              <Text style={styles.chevronText}>›</Text>
+              <Icon name="chevron-right" size={20} color={S.action} />
             </Pressable>
           </View>
           {error.length > 0 && <Text style={styles.errorText}>{error}</Text>}
@@ -507,7 +508,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   dashedRondText: { fontFamily: FONTS.titleMedium, fontSize: 26, color: S.action },
-  chevronText: { fontSize: 22, fontFamily: FONTS.bodyHeavy, color: S.action },
   errorText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: S.alertInk },
 
   stickyPanel: {

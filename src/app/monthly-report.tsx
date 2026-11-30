@@ -9,6 +9,7 @@ import { Path, Svg } from "react-native-svg";
 
 import { FamilyHeaderBar } from "@/components/family-header";
 import { HistoryQuestionCard, type HistoryQuestion } from "@/components/history-question-card";
+import { Icon } from "@/components/icons";
 import { PersonAvatar } from "@/components/soleil";
 import { FONTS, RADIUS, S, solidShadow, sunsetBackground } from "@/constants/soleil";
 import { listMyFamilies, resolveMyFamily, setPersistedFamilyId, type MyFamilyMembership } from "@/lib/my-family";
@@ -471,7 +472,7 @@ function TitleTile({ label, people, why }: { label: string; people: TitlePerson[
   return (
     <View style={styles.titleTile}>
       <View style={styles.titleIconWrap}>
-        <Text style={styles.titleIconText}>★</Text>
+        <Icon name="star" size={18} color={S.sun} />
       </View>
       <Text style={styles.titleTileName}>{label}</Text>
       <View style={{ flexDirection: "row" }}>
@@ -531,7 +532,6 @@ const styles = StyleSheet.create({
   titlesGrid: { flexDirection: "row", gap: 8 },
   titleTile: { flex: 1, alignItems: "center", gap: 6, paddingVertical: 14, paddingHorizontal: 6, borderRadius: 22, backgroundColor: "rgba(255,244,232,0.75)", borderWidth: 2, borderColor: S.white },
   titleIconWrap: { width: 40, height: 40, borderRadius: 20, backgroundColor: S.action, alignItems: "center", justifyContent: "center" },
-  titleIconText: { color: S.sun, fontSize: 18 },
   titleTileName: { fontFamily: FONTS.titleMedium, fontSize: 15, textAlign: "center", color: S.ink },
   titleTileWhy: { fontSize: 11, fontFamily: FONTS.bodyBold, textAlign: "center", color: S.inkSoft },
 

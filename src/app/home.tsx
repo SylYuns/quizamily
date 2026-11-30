@@ -14,6 +14,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { Path, Svg } from "react-native-svg";
 
 import { FamilyHeaderBar } from "@/components/family-header";
+import { Icon } from "@/components/icons";
 import { PersonAvatar } from "@/components/soleil";
 import { FONTS, RADIUS, S, solidShadow, sunsetBackground } from "@/constants/soleil";
 import { pickHomeProfiles, type ProfileCandidate } from "@/lib/home-profiles";
@@ -398,7 +399,12 @@ export default function HomeScreen() {
             <Text style={[styles.quizLabel, { color: S.waitingSoft }]}>Participer au quiz</Text>
             <Text style={styles.quizTitle}>{quizState.title}</Text>
             <Text style={[styles.quizSub, { color: S.waitingSoft }]}>{quizState.sub}</Text>
-            {quizState.link && <Text style={styles.quizMutedLink}>{quizState.link} ›</Text>}
+            {quizState.link && (
+              <View style={styles.quizMutedLinkRow}>
+                <Text style={styles.quizMutedLink}>{quizState.link}</Text>
+                <Icon name="chevron-right" size={14} color={S.sun} />
+              </View>
+            )}
           </Pressable>
         ) : null}
 
@@ -467,7 +473,7 @@ export default function HomeScreen() {
           </Pressable>
           {reserveAlert && (
             <View style={styles.alertBanner}>
-              <Text style={styles.alertIcon}>⚠</Text>
+              <Icon name="warning" size={16} color={S.alertInk} />
               <Text style={styles.alertText}>{reserveAlert}</Text>
             </View>
           )}
@@ -561,6 +567,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     ...solidShadow(S.waitingShadow),
   },
+  quizMutedLinkRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   quizMutedLink: { fontSize: 15, fontFamily: FONTS.bodyHeavy, color: S.sun },
   decorDisc: { position: "absolute" },
   sunOuter: { top: -46, right: -40, width: 150, height: 150, borderRadius: 75, backgroundColor: S.sun, opacity: 0.22 },
@@ -624,7 +631,6 @@ const styles = StyleSheet.create({
   addIconText: { color: S.white, fontSize: 24, fontFamily: FONTS.bodyHeavy },
   addTitle: { fontFamily: FONTS.title, fontSize: 21, color: S.ink },
   alertBanner: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 18, paddingVertical: 10, backgroundColor: S.alertBg },
-  alertIcon: { fontSize: 16, color: S.alertInk },
   alertText: { fontSize: 14, fontFamily: FONTS.bodyHeavy, color: S.alertInk, flexShrink: 1 },
 
   monthlyReportButton: {

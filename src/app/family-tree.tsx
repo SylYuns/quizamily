@@ -33,6 +33,7 @@ import {
 } from "react-native";
 
 import { FamilyMenuButton } from "@/components/family-menu-button";
+import { Icon } from "@/components/icons";
 import { PersonAvatar } from "@/components/soleil";
 import { FONTS, RADIUS, S, solidShadow, sunsetBackground } from "@/constants/soleil";
 import {
@@ -573,7 +574,7 @@ export default function FamilyTreeScreen() {
     <View style={[styles.screen, sunsetBackground]}>
       <View style={styles.titleBar}>
         <Pressable accessibilityLabel="Retour à l'accueil" onPress={() => router.replace("/home")} style={styles.iconButton}>
-          <Text style={styles.backChevron}>‹</Text>
+          <Icon name="chevron-left" size={26} color={S.ink} />
         </Pressable>
         <Text style={styles.title}>{editMode ? "Modifier l'arbre" : "Connaissances"}</Text>
         <View style={{ flex: 1 }} />
@@ -595,7 +596,8 @@ export default function FamilyTreeScreen() {
             }}
             style={styles.glassButton}
           >
-            <Text style={styles.glassButtonText}>✎ Modifier</Text>
+            <Icon name="pencil" size={14} color={S.actionShadow} />
+            <Text style={styles.glassButtonText}>Modifier</Text>
           </Pressable>
         )}
         <FamilyMenuButton
@@ -621,8 +623,9 @@ export default function FamilyTreeScreen() {
           }}
           style={styles.alertChip}
         >
+          <Icon name="warning" size={14} color={S.alertInk} />
           <Text style={styles.alertChipText}>
-            ⚠ {unlinked.length === 1 ? "1 personne sans relation" : `${unlinked.length} personnes sans relation`}
+            {unlinked.length === 1 ? "1 personne sans relation" : `${unlinked.length} personnes sans relation`}
           </Text>
         </Pressable>
       )}
@@ -705,7 +708,7 @@ export default function FamilyTreeScreen() {
                         >
                           {editMode && (
                             <View style={styles.editBadge}>
-                              <Text style={styles.editBadgeText}>✎</Text>
+                              <Icon name="pencil" size={12} color={S.white} />
                             </View>
                           )}
                         </PersonAvatar>
@@ -765,7 +768,7 @@ export default function FamilyTreeScreen() {
                 <Text style={styles.panelHeaderSub}>{souvenirsLabel(focusCounts?.revealed ?? 0)}</Text>
               </View>
               <Pressable accessibilityLabel="Fermer" onPress={() => closePanel()} style={styles.closeButton}>
-                <Text style={styles.closeIcon}>✕</Text>
+                <Icon name="close" size={18} color={S.action} />
               </Pressable>
             </View>
             {/* Le texte défile quand la personne a beaucoup de souvenirs. */}
@@ -918,10 +921,18 @@ export default function FamilyTreeScreen() {
                       onPress={() => setLinkTargetId(p.id)}
                       style={[styles.chip, linkTargetId === p.id && styles.chipSelected]}
                     >
-                      <Text style={linkTargetId === p.id ? styles.chipSelectedText : styles.chipText}>
-                        {p.display_name}
-                        {tree.unlinkedPersonIds.includes(p.id) ? " ⚠" : ""}
-                      </Text>
+                      <View style={styles.chipContent}>
+                        <Text style={linkTargetId === p.id ? styles.chipSelectedText : styles.chipText}>
+                          {p.display_name}
+                        </Text>
+                        {tree.unlinkedPersonIds.includes(p.id) && (
+                          <Icon
+                            name="warning"
+                            size={12}
+                            color={linkTargetId === p.id ? S.white : S.alertInk}
+                          />
+                        )}
+                      </View>
                     </Pressable>
                   ))}
               </View>
@@ -943,7 +954,10 @@ export default function FamilyTreeScreen() {
 
           {unlinked.length > 0 && !newPersonKind && (
             <View style={styles.panelCard}>
-              <Text style={styles.alertTitle}>⚠ À placer dans l&apos;arbre ({unlinked.length})</Text>
+              <View style={styles.alertTitleRow}>
+                <Icon name="warning" size={14} color={S.alertInk} />
+                <Text style={styles.alertTitle}>À placer dans l&apos;arbre ({unlinked.length})</Text>
+              </View>
               <Text style={styles.hintOnCream}>
                 Ces personnes n&apos;ont pas encore de relation avec l&apos;arbre : sélectionne une personne de l&apos;arbre,
                 puis touche un nom pour la relier.
@@ -974,7 +988,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   titleBar: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 8, paddingTop: 14, paddingBottom: 4 },
   iconButton: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
-  backChevron: { fontSize: 34, lineHeight: 36, color: S.ink },
   title: { fontFamily: FONTS.title, fontSize: 25, color: S.ink },
   primaryButton: {
     minHeight: 44,
@@ -993,8 +1006,10 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     borderColor: S.glassBorder,
     backgroundColor: "rgba(255,248,238,0.55)",
+    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
+    gap: 6,
   },
   glassButtonText: { color: S.actionShadow, fontFamily: FONTS.bodyHeavy, fontSize: 15 },
   outlineButton: {
@@ -1015,7 +1030,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 18,
     backgroundColor: S.alertBg,
+    flexDirection: "row",
+    alignItems: "center",
     justifyContent: "center",
+    gap: 6,
     ...solidShadow("rgba(138,58,18,0.18)", 3),
   },
   alertChipText: { color: S.alertInk, fontFamily: FONTS.bodyHeavy, fontSize: 14 },
@@ -1057,7 +1075,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  editBadgeText: { color: S.white, fontSize: 12, lineHeight: 14 },
   // Petite pastille : deux pastilles voisines (couple) ne doivent pas se toucher.
   discoverPill: { marginTop: 3, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 10, backgroundColor: S.waiting },
   discoverPillText: { color: S.waitingSoft, fontSize: 11, fontFamily: FONTS.bodyHeavy },
@@ -1115,7 +1132,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  closeIcon: { fontSize: 18, color: S.action, fontFamily: FONTS.bodyHeavy },
   panelContent: { gap: 14, paddingHorizontal: 20, paddingTop: 4, paddingBottom: 32, width: "100%", maxWidth: 640, alignSelf: "center" },
   recapCategoryLabel: {
     fontSize: 13,
@@ -1150,6 +1166,7 @@ const styles = StyleSheet.create({
     ...solidShadow(undefined, 6),
   },
   panelTitle: { fontSize: 16, fontFamily: FONTS.bodyHeavy, color: S.ink },
+  alertTitleRow: { flexDirection: "row", alignItems: "center", gap: 6 },
   alertTitle: { fontSize: 14, fontFamily: FONTS.bodyHeavy, color: S.alertInk },
   chipsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
@@ -1161,6 +1178,7 @@ const styles = StyleSheet.create({
     backgroundColor: S.white,
   },
   chipSelected: { backgroundColor: S.action, borderColor: S.action },
+  chipContent: { flexDirection: "row", alignItems: "center", gap: 4 },
   chipText: { color: S.ink, fontSize: 14, fontFamily: FONTS.bodyBold },
   chipSelectedText: { color: S.white, fontSize: 14, fontFamily: FONTS.bodyHeavy },
   addChip: {

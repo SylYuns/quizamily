@@ -5,6 +5,8 @@ import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-na
 
 import { avatarColorFor, FONTS, S } from "@/constants/soleil";
 
+import { Icon } from "./icons";
+
 // Icône du menu : trois barres bleue, blanche (bordée) et rouge, dans un rond blanc. C'est la
 // seule touche bleu-blanc-rouge de la charte pour l'instant (décision du 2026-11-19).
 export function FlagMenuIcon() {
@@ -57,7 +59,7 @@ export function PersonAvatar({
       </Text>
       {isCentral && (
         <View style={styles.centralBadge}>
-          <Text style={styles.centralBadgeText}>★</Text>
+          <Icon name="star" size={13} color={S.sun} />
         </View>
       )}
       {children}
@@ -87,5 +89,4 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  centralBadgeText: { color: S.sun, fontSize: 11, lineHeight: 13 },
 });

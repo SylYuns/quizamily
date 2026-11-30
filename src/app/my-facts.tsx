@@ -10,6 +10,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 
 import { AnswerInput } from "@/components/answer-input";
 import { FamilyHeaderBar } from "@/components/family-header";
+import { Icon } from "@/components/icons";
 import { FONTS, RADIUS, S, solidShadow, sunsetBackground } from "@/constants/soleil";
 import { parseAnswerValue } from "@/lib/answer-value";
 import { formatAnswerDisplay } from "@/lib/format-answer";
@@ -454,8 +455,9 @@ export default function MyFactsScreen() {
                         </View>
                       ) : (
                         <View style={styles.actionsRow}>
-                          <Pressable onPress={() => startEdit(fact)}>
-                            <Text style={styles.modifyLink}>✎ Modifier</Text>
+                          <Pressable onPress={() => startEdit(fact)} style={styles.modifyLinkRow}>
+                            <Icon name="pencil" size={13} color={S.action} />
+                            <Text style={styles.modifyLink}>Modifier</Text>
                           </Pressable>
                           <Pressable onPress={() => setConfirmDeleteId(fact.id)}>
                             <Text style={styles.deleteLink}>Supprimer</Text>
@@ -549,6 +551,7 @@ const styles = StyleSheet.create({
   statusPillTextRevealed: { fontSize: 11, fontFamily: FONTS.bodyHeavy, letterSpacing: 0.4, textTransform: "uppercase", color: S.ink },
 
   actionsRow: { flexDirection: "row", alignItems: "center", gap: 14 },
+  modifyLinkRow: { flexDirection: "row", alignItems: "center", gap: 4 },
   modifyLink: { fontSize: 14, fontFamily: FONTS.bodyHeavy, color: S.action },
   deleteLink: { fontSize: 14, fontFamily: FONTS.bodyHeavy, color: S.alertInk },
   confirmText: { fontSize: 14, fontFamily: FONTS.bodySemi, color: S.ink },

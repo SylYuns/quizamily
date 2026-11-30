@@ -8,6 +8,8 @@
 import { useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { Icon } from "@/components/icons";
+
 const WEEKDAY_LABELS = ["L", "M", "M", "J", "V", "S", "D"];
 const MONTH_LABELS = [
   "janvier",
@@ -129,7 +131,7 @@ export function CalendarPicker({ value, onChange }: { value: string; onChange: (
             <>
               <View style={styles.header}>
                 <Pressable accessibilityLabel="Mois précédent" onPress={goPrevMonth} style={styles.navButton}>
-                  <Text style={styles.navButtonText}>‹</Text>
+                  <Icon name="chevron-left" size={18} color="#2347C5" />
                 </Pressable>
                 <Pressable onPress={() => setPickingYear(true)} style={styles.monthYearButton}>
                   <Text style={styles.monthYearText}>
@@ -142,7 +144,7 @@ export function CalendarPicker({ value, onChange }: { value: string; onChange: (
                   disabled={isCurrentMonth}
                   style={[styles.navButton, isCurrentMonth && styles.navButtonDisabled]}
                 >
-                  <Text style={styles.navButtonText}>›</Text>
+                  <Icon name="chevron-right" size={18} color="#2347C5" />
                 </Pressable>
               </View>
 
@@ -211,7 +213,6 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 8 },
   navButton: { width: 32, height: 32, alignItems: "center", justifyContent: "center", borderRadius: 16 },
   navButtonDisabled: { opacity: 0.3 },
-  navButtonText: { fontSize: 20, fontWeight: "700", color: "#2347C5" },
   monthYearButton: { paddingVertical: 4, paddingHorizontal: 10, borderRadius: 8 },
   monthYearText: { fontSize: 16, fontWeight: "700", color: "#1B1F3B", textTransform: "capitalize" },
   weekdayRow: { flexDirection: "row" },
