@@ -90,11 +90,12 @@ fact_attachments
 
 quiz_sessions
   id, family_id, status, opens_at, closes_at
-  revealed_at              -- À AJOUTER (2026-11-24, Historique) : moment réel de la révélation, rempli au passage
-                           -- status 'open' → 'closed' (3 fonctions : révélation manuelle, automatique, règles de
-                           -- délai) ; reprise = closes_at pour les semaines déjà terminées. closes_at est la date
-                           -- limite prévue, pas le moment de la révélation (qui peut être plus tôt). Sert à savoir
-                           -- dans quel mois compte une question (fuseau Europe/Paris).
+  revealed_at              -- fait le 2026-11-30 (2026-11-24, Historique) : moment réel de la révélation, rempli par
+                           -- close_quiz_session() (seul point de passage des 3 chemins : révélation manuelle,
+                           -- automatique, règles de délai) ; reprise = closes_at pour les semaines déjà terminées
+                           -- (migration 20261130110000). closes_at est la date limite prévue, pas le moment de la
+                           -- révélation (qui peut être plus tôt). Sert à savoir dans quel mois compte une question
+                           -- (fuseau Europe/Paris).
 
 quiz_questions
   id, session_id, fact_id
@@ -129,9 +130,12 @@ catchup_answers
 -- Les bonnes réponses des questions déjà révélées restent lisibles par tous les membres : le masquage en mode
 -- rattrapage est une règle de jeu côté appli, pas une protection (contrairement aux questions en cours).
 
--- À AJOUTER (2026-11-24) : archive des stats du mois pour l'Historique (écran 12), figée le 1er de chaque mois
--- pour le mois précédent par une tâche planifiée (pg_cron, comme la pioche et la révélation). Le mois en cours est
--- calculé en direct ; une fois figé, un mois ne bouge plus (une correction acceptée après coup ne le modifie pas).
+-- Fait le 2026-11-30 (2026-11-24) : archive des stats du mois pour le Bilan du mois (écran 12 bis), figée le 1er
+-- de chaque mois pour le mois précédent par une tâche planifiée (pg_cron, freeze_all_families_previous_month,
+-- comme la pioche et la révélation). Le mois en cours est calculé en direct (compute_monthly_person_stats) ; une
+-- fois figé (ON CONFLICT DO NOTHING dans freeze_monthly_stats), un mois ne bouge plus (une correction acceptée
+-- après coup ne le modifie pas). get_monthly_bilan lit les tables figées si elles existent pour le mois demandé,
+-- recalcule en direct sinon (mois en cours, ou filet de sécurité si la tâche n'est pas encore passée).
 monthly_person_stats       -- une ligne par joueur et par mois
   family_id, month (date : 1er jour du mois), person_id
   correct_count            -- bonnes réponses (result = 'correct') aux questions révélées dans le mois

@@ -3,7 +3,7 @@
 // Met en avant, dans l'ordre : le bouton "Participer au quiz" (son état dépend de la phase du
 // jeu en cours, voir computeQuizState), "Consulter les connaissances" (ouvre l'arbre ; 4 profils
 // tirés au hasard ouvrent directement l'arbre sur la personne, récapitulatif ouvert), puis
-// "Ajouter un souvenir", "Historique" (écran 12, pas encore construit) et "Mes faits".
+// "Ajouter un souvenir", "Historique" (écran 12, src/app/historique.tsx) et "Mes faits".
 //
 // Charte « Coucher de soleil » (src/constants/soleil.ts) : fond en dégradé, cartes colorées ;
 // bouton du quiz brun-orangé quand une action est attendue, prune quand on attend.
@@ -441,9 +441,12 @@ export default function HomeScreen() {
         </Pressable>
 
         <View style={styles.tilesRow}>
-          <View style={styles.tile}>
+          <Pressable
+            onPress={() => router.push({ pathname: "/historique", params: { family: families[familyIndex]?.familyId } })}
+            style={styles.tile}
+          >
             <Text style={styles.tileText}>Historique</Text>
-          </View>
+          </Pressable>
           <Pressable
             onPress={() => router.push({ pathname: "/my-facts", params: { family: families[familyIndex]?.familyId } })}
             style={styles.tile}

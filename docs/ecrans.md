@@ -646,7 +646,7 @@ Pistes pour plus tard : frise chronologique construite à partir des faits de ty
 
 But : revoir le mois et les scores, avec **un petit côté compétition pour donner envie de trouver les bonnes réponses, mais qui reste familial** : chacun peut briller dans quelque chose, on se compare surtout à soi-même, la famille gagne ensemble, et **on ne montre jamais une liste du premier au dernier** (décisions de Sylvain le 2026-11-24).
 
-**Maquette (2026-11-24, à coder)** : `docs/maquettes/soleil/BilanMois.dc.html` (paramètre `moment` = `milieu` | `debut` | `choix`), `BilanMoisDebut.dc.html`, `BilanMoisChoix.dc.html`. Du haut vers le bas :
+**Maquette (2026-11-24, faite le 2026-11-30)** : `docs/maquettes/soleil/BilanMois.dc.html` (paramètre `moment` = `milieu` | `debut` | `choix`), `BilanMoisDebut.dc.html`, `BilanMoisChoix.dc.html`. Du haut vers le bas :
 
 0. **Choix du mois** (ajouté le 2026-11-25) : sous l'en-tête, un sélecteur « ‹ Novembre 2026 ⌄ › » (flèches = mois précédent / suivant, la suivante grisée sur le mois en cours) ; toucher le nom du mois ouvre un panneau **« Choisir un mois »** : les mois depuis le début de la famille, par année, en grille de 3, chacun avec le rond de son champion (le mois en cours en jaune, « en cours ») ; les lignes du palmarès ouvrent aussi le mois correspondant. Un mois passé affiche son bilan figé (archive).
 

@@ -47,7 +47,11 @@ export async function setPersistedFamilyId(userId: string, familyId: string): Pr
 export async function listMyFamilies(userId: string): Promise<MyFamilyMembership[]> {
   const { data } = await supabase
     .from("persons")
-    .select("id, family_id, first_name, families(name, emblem_symbol, emblem_color, emblem_letters, created_by)")
+    // "families!persons_family_id_fkey" : depuis la migration 20261130120000 (monthly_person_stats a
+    // des clés étrangères vers persons ET families), PostgREST voit 2 chemins pour relier persons à
+    // families et refuse de deviner (erreur PGRST201, régression trouvée en testant) : il faut lever
+    // l'ambiguïté explicitement plutôt que de compter sur la relation directe la plus courante.
+    .select("id, family_id, first_name, families!persons_family_id_fkey(name, emblem_symbol, emblem_color, emblem_letters, created_by)")
     .eq("user_id", userId)
     .eq("kind", "player");
 
