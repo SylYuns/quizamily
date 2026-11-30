@@ -1,18 +1,41 @@
+// Créer une famille (écran 2, docs/ecrans.md), piste A « Étapes » retenue le 2026-11-24
+// (docs/maquettes/soleil/CreerA.dc.html + FamilleEmbleme.dc.html pour l'étape 1) : barre
+// d'avancement en 5 pastilles (la famille, toi, personnes centrales, leurs enfants, inviter),
+// une carte par étape, les personnes déjà saisies repliées en tuiles « ✎ Modifier », pas
+// d'étape « Récapitulatif » (la dernière étape fête la famille créée).
 import * as Clipboard from "expo-clipboard";
-import { Redirect, router } from "expo-router";
+import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Switch, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Share, StyleSheet, Switch, Text, TextInput, View } from "react-native";
+import { Path, Svg } from "react-native-svg";
 
-import { EmblemPicker } from "@/components/emblem-picker";
-import { ThemedText } from "@/components/themed-text";
-import { ThemedView } from "@/components/themed-view";
-import { EMBLEM_COLORS, EMBLEM_SYMBOLS, type EmblemColor, type EmblemSymbol } from "@/constants/soleil";
-import { Spacing } from "@/constants/theme";
+import { EmblemButton } from "@/components/emblem-button";
+import { LogoSymbol } from "@/components/logo-symbol";
+import { PersonAvatar } from "@/components/soleil";
+import {
+  EMBLEM_COLORS,
+  EMBLEM_PALETTE,
+  EMBLEM_SYMBOLS,
+  FONTS,
+  RADIUS,
+  S,
+  solidShadow,
+  sunsetBackground,
+  type EmblemColor,
+  type EmblemSymbol,
+} from "@/constants/soleil";
 import { setPersistedFamilyId } from "@/lib/my-family";
 import { supabase } from "@/lib/supabase";
 
 function randomOf<T>(options: readonly T[]): T {
   return options[Math.floor(Math.random() * options.length)];
+}
+
+function defaultLetters(name: string): string {
+  return name
+    .replace(/[^a-zA-ZÀ-ÿ]/g, "")
+    .slice(0, 2)
+    .toUpperCase();
 }
 
 type Gender = "homme" | "femme" | null;
@@ -43,52 +66,51 @@ function emptyCentralPerson(): CentralPerson {
   return { firstName: "", lastName: "", gender: null, isDeceased: false, relationshipLabel: "" };
 }
 
-type ChildPerson = {
-  firstName: string;
-  lastName: string;
-  gender: Gender;
-  isDeceased: boolean;
-};
+type ChildPerson = { firstName: string; lastName: string; gender: Gender; isDeceased: boolean };
 
 function emptyChild(): ChildPerson {
   return { firstName: "", lastName: "", gender: null, isDeceased: false };
 }
 
+const STEP_NAMES = ["La famille", "Toi", "Les personnes centrales", "Leurs enfants", "Inviter"];
+type StepKey = "famille" | "toi" | "centrales" | "enfants" | "fin";
+const STEP_INDEX: Record<StepKey, number> = { famille: 0, toi: 1, centrales: 2, enfants: 3, fin: 4 };
+
 export default function FamilySetupScreen() {
   const [userId, setUserId] = useState<string | null>(null);
-  const [step, setStep] = useState(0);
+  const [checkedAuth, setCheckedAuth] = useState(false);
+  const [step, setStep] = useState<StepKey>("famille");
 
-  const [familyName, setFamilyName] = useState("");
-  // Tirage au hasard à l'ouverture, modifiable par le créateur (voir docs/design.md, emblème de
-  // la famille) ; une seule fois par montant de l'écran, pas à chaque frappe du nom.
+  const [familySurname, setFamilySurname] = useState("");
   const [emblemSymbol, setEmblemSymbol] = useState<EmblemSymbol>(() => randomOf(EMBLEM_SYMBOLS));
   const [emblemColor, setEmblemColor] = useState<EmblemColor>(() => randomOf(EMBLEM_COLORS));
+  const [emblemLetters, setEmblemLetters] = useState("");
+  const [lettersTouched, setLettersTouched] = useState(false);
+
   const [myFirstName, setMyFirstName] = useState("");
   const [myLastName, setMyLastName] = useState("");
   const [myGender, setMyGender] = useState<Gender>(null);
-  // Si le joueur a déjà une famille, on connaît déjà son prénom/nom/genre (son identité ne change
-  // pas d'une famille à l'autre, voir concept.md) : pas besoin de les redemander ni de les
-  // modifier à la création d'une famille supplémentaire (ce sera un écran de profil séparé).
   const [knownIdentity, setKnownIdentity] = useState(false);
-  const [centralPersons, setCentralPersons] = useState<CentralPerson[]>([emptyCentralPerson()]);
+
+  const [centralPersons, setCentralPersons] = useState<CentralPerson[]>([]);
+  const [centralDraft, setCentralDraft] = useState<CentralPerson>(emptyCentralPerson());
   const [children, setChildren] = useState<ChildPerson[]>([]);
+  const [childDraft, setChildDraft] = useState<ChildPerson>(emptyChild());
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [inviteLink, setInviteLink] = useState<string | null>(null);
   const [createdFamilyId, setCreatedFamilyId] = useState<string | null>(null);
+  const [createdFamilyName, setCreatedFamilyName] = useState("");
   const [copied, setCopied] = useState(false);
-  const [checkedAuth, setCheckedAuth] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-
     async function load() {
       const { data: userData } = await supabase.auth.getUser();
       const id = userData.user?.id ?? null;
       if (cancelled) return;
       setUserId(id);
-
       if (id) {
         const { data: existing } = await supabase
           .from("persons")
@@ -107,32 +129,53 @@ export default function FamilySetupScreen() {
       }
       setCheckedAuth(true);
     }
-
     load();
     return () => {
       cancelled = true;
     };
   }, []);
 
-  function updateCentralPerson(index: number, patch: Partial<CentralPerson>) {
-    setCentralPersons((prev) => prev.map((cp, i) => (i === index ? { ...cp, ...patch } : cp)));
+  const letters = lettersTouched ? emblemLetters : defaultLetters(familySurname) || emblemLetters;
+
+  function goNextFromFamille() {
+    setStep(knownIdentity ? "centrales" : "toi");
+  }
+
+  function commitCentralDraft(list: CentralPerson[]): CentralPerson[] {
+    const d = centralDraft;
+    if (d.firstName.trim().length === 0 || d.lastName.trim().length === 0 || d.relationshipLabel.length === 0) return list;
+    return [...list, d];
   }
 
   function addCentralPerson() {
-    if (centralPersons.length >= 4) return;
-    setCentralPersons((prev) => [...prev, emptyCentralPerson()]);
+    if (centralDraft.firstName.trim().length === 0 || centralDraft.lastName.trim().length === 0) return;
+    setCentralPersons((prev) => [...prev, centralDraft]);
+    setCentralDraft(emptyCentralPerson());
   }
 
   function removeCentralPerson(index: number) {
     setCentralPersons((prev) => prev.filter((_, i) => i !== index));
   }
 
-  function updateChild(index: number, patch: Partial<ChildPerson>) {
-    setChildren((prev) => prev.map((c, i) => (i === index ? { ...c, ...patch } : c)));
+  function goNextFromCentrales() {
+    const draftFilled = centralDraft.firstName.trim().length > 0 || centralDraft.lastName.trim().length > 0;
+    const final = draftFilled ? commitCentralDraft(centralPersons) : centralPersons;
+    if (final.length === 0) return;
+    setCentralPersons(final);
+    setCentralDraft(emptyCentralPerson());
+    setStep("enfants");
+  }
+
+  function commitChildDraft(list: ChildPerson[]): ChildPerson[] {
+    const d = childDraft;
+    if (d.firstName.trim().length === 0 || d.lastName.trim().length === 0) return list;
+    return [...list, d];
   }
 
   function addChild() {
-    setChildren((prev) => [...prev, emptyChild()]);
+    if (childDraft.firstName.trim().length === 0 || childDraft.lastName.trim().length === 0) return;
+    setChildren((prev) => [...prev, childDraft]);
+    setChildDraft(emptyChild());
   }
 
   function removeChild(index: number) {
@@ -141,12 +184,21 @@ export default function FamilySetupScreen() {
 
   async function createFamily() {
     if (!userId) return;
+    const draftFilled = childDraft.firstName.trim().length > 0 || childDraft.lastName.trim().length > 0;
+    const finalChildren = draftFilled ? commitChildDraft(children) : children;
+
     setSubmitting(true);
     setError("");
     try {
+      const familyName = `Famille ${familySurname.trim()}`;
       const { data: familyRow, error: familyError } = await supabase
         .from("families")
-        .insert({ name: familyName.trim(), emblem_symbol: emblemSymbol, emblem_color: emblemColor })
+        .insert({
+          name: familyName,
+          emblem_symbol: emblemSymbol,
+          emblem_color: emblemColor,
+          emblem_letters: letters.length > 0 ? letters : null,
+        })
         .select()
         .single();
       if (familyError) throw familyError;
@@ -183,9 +235,7 @@ export default function FamilySetupScreen() {
         centralPersonIds.push(cpRow.id as string);
       }
 
-      for (const child of children) {
-        if (child.firstName.trim().length === 0 || child.lastName.trim().length === 0) continue;
-
+      for (const child of finalChildren) {
         const { data: childRow, error: childError } = await supabase
           .from("persons")
           .insert({
@@ -214,18 +264,17 @@ export default function FamilySetupScreen() {
 
       const { data: inviteRow, error: inviteError } = await supabase
         .from("invites")
-        .insert({ family_id: familyId })
+        .insert({ family_id: familyId, created_by: userId })
         .select()
         .single();
       if (inviteError) throw inviteError;
 
       const origin = typeof window !== "undefined" ? window.location.origin : "";
       setInviteLink(`${origin}/join/${inviteRow.token}`);
-      // On atterrira explicitement sur CETTE famille à l'étape suivante (pas sur une autre déjà
-      // mémorisée sur l'appareil, voir src/lib/my-family.ts).
-      if (userId) await setPersistedFamilyId(userId, familyId);
+      setCreatedFamilyName(familyName);
+      await setPersistedFamilyId(userId, familyId);
       setCreatedFamilyId(familyId);
-      setStep(5);
+      setStep("fin");
     } catch (e) {
       const message = typeof e === "object" && e !== null && "message" in e ? String(e.message) : null;
       setError(message || "Une erreur est survenue.");
@@ -238,326 +287,636 @@ export default function FamilySetupScreen() {
     if (!inviteLink) return;
     await Clipboard.setStringAsync(inviteLink);
     setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
-  const canGoNextFromStep0 = familyName.trim().length > 0;
-  const canGoNextFromStep1 = myFirstName.trim().length > 0 && myLastName.trim().length > 0;
-  const canGoNextFromStep2 = centralPersons.every(
-    (cp) => cp.firstName.trim().length > 0 && cp.lastName.trim().length > 0 && cp.relationshipLabel.length > 0,
-  );
-  const canGoNextFromStep3 = children.every(
-    (c) => c.firstName.trim().length > 0 && c.lastName.trim().length > 0,
-  );
-  const centralPersonsNames = centralPersons
-    .map((cp) => cp.firstName.trim())
-    .filter((n) => n.length > 0)
-    .join(" et ");
+  async function shareInviteLink() {
+    if (!inviteLink) return;
+    try {
+      await Share.share({ message: inviteLink });
+    } catch {
+      // partage annulé ou indisponible : rien à faire, "Copier" reste disponible
+    }
+  }
 
   if (checkedAuth && !userId) {
-    return <Redirect href="/" />;
+    router.replace("/");
+    return null;
   }
 
+  const canGoNextFamille = familySurname.trim().length > 0;
+  const canGoNextToi = myFirstName.trim().length > 0 && myLastName.trim().length > 0;
+  const centralCount = centralPersons.length + (centralDraft.firstName.trim().length > 0 ? 1 : 0);
+  const canGoNextCentrales = centralCount > 0;
+
   return (
-    <ThemedView style={{ flex: 1 }}>
-      <ScrollView contentContainerStyle={{ padding: Spacing.four, gap: Spacing.three, maxWidth: 480, width: "100%", alignSelf: "center" }}>
-        {step === 0 && (
-          <>
-            <ThemedText type="title">Nouvelle famille</ThemedText>
-            <ThemedText themeColor="textSecondary">Comment s&apos;appelle ta famille ?</ThemedText>
-            <LabeledInput value={familyName} onChangeText={setFamilyName} placeholder="Nom de la famille" />
-            <ThemedText themeColor="textSecondary">
-              Son emblème (modifiable plus tard, seulement par toi) :
-            </ThemedText>
-            <EmblemPicker
-              symbol={emblemSymbol}
-              color={emblemColor}
-              onChange={({ symbol, color }) => {
-                setEmblemSymbol(symbol);
-                setEmblemColor(color);
-              }}
-            />
-            <NextButton disabled={!canGoNextFromStep0} onPress={() => setStep(knownIdentity ? 2 : 1)} />
-          </>
+    <View style={[styles.screen, sunsetBackground]}>
+      <Header
+        title={step === "fin" ? "Famille créée" : "Créer une famille"}
+        stepKey={step}
+        onBack={() => {
+          if (step === "toi") setStep("famille");
+          else if (step === "centrales") setStep(knownIdentity ? "famille" : "toi");
+          else if (step === "enfants") setStep("centrales");
+          else if (step !== "famille" && step !== "fin") setStep("famille");
+          else if (step === "famille") router.back();
+        }}
+      />
+
+      <ScrollView contentContainerStyle={styles.main}>
+        {step === "famille" && (
+          <FamilleStep
+            surname={familySurname}
+            onSurname={setFamilySurname}
+            symbol={emblemSymbol}
+            color={emblemColor}
+            letters={letters}
+            onLetters={(v) => {
+              setLettersTouched(true);
+              setEmblemLetters(v);
+            }}
+            onRandomize={() => {
+              setEmblemSymbol(randomOf(EMBLEM_SYMBOLS));
+              setEmblemColor(randomOf(EMBLEM_COLORS));
+            }}
+            onSymbol={setEmblemSymbol}
+            onColor={setEmblemColor}
+            canNext={canGoNextFamille}
+            onNext={goNextFromFamille}
+          />
         )}
 
-        {step === 1 && (
-          <>
-            <ThemedText type="title">Tes infos</ThemedText>
-            <LabeledInput value={myFirstName} onChangeText={setMyFirstName} placeholder="Prénom" />
-            <LabeledInput value={myLastName} onChangeText={setMyLastName} placeholder="Nom" />
-            <GenderPicker value={myGender} onChange={setMyGender} />
-            <View style={styles.row}>
-              <BackButton onPress={() => setStep(0)} />
-              <NextButton disabled={!canGoNextFromStep1} onPress={() => setStep(2)} />
-            </View>
-          </>
+        {step === "toi" && (
+          <ToiStep
+            firstName={myFirstName}
+            lastName={myLastName}
+            gender={myGender}
+            onFirstName={setMyFirstName}
+            onLastName={setMyLastName}
+            onGender={setMyGender}
+            canNext={canGoNextToi}
+            onNext={() => setStep("centrales")}
+          />
         )}
 
-        {step === 2 && (
-          <>
-            <ThemedText type="title">Personne(s) centrale(s)</ThemedText>
-            <ThemedText themeColor="textSecondary">
-              La ou les personnes autour de qui tournera le jeu (1 à 4), par exemple une grand-mère.
-            </ThemedText>
-            {centralPersons.map((cp, index) => (
-              <View key={index} style={styles.centralPersonCard}>
-                <LabeledInput
-                  value={cp.firstName}
-                  onChangeText={(v) => updateCentralPerson(index, { firstName: v })}
-                  placeholder="Prénom"
-                />
-                <LabeledInput
-                  value={cp.lastName}
-                  onChangeText={(v) => updateCentralPerson(index, { lastName: v })}
-                  placeholder="Nom"
-                />
-                <GenderPicker value={cp.gender} onChange={(g) => updateCentralPerson(index, { gender: g })} />
-                <View style={styles.switchRow}>
-                  <ThemedText>Décédé(e)</ThemedText>
-                  <Switch
-                    value={cp.isDeceased}
-                    onValueChange={(v) => updateCentralPerson(index, { isDeceased: v })}
-                  />
-                </View>
-                <ThemedText themeColor="textSecondary">Son lien de parenté avec toi</ThemedText>
-                <View style={styles.chipsRow}>
-                  {RELATIONSHIP_OPTIONS.map((option) => (
-                    <Pressable
-                      key={option}
-                      onPress={() => updateCentralPerson(index, { relationshipLabel: option })}
-                      style={[styles.chip, cp.relationshipLabel === option && styles.chipSelected]}
-                    >
-                      <ThemedText style={cp.relationshipLabel === option ? { color: "#ffffff" } : undefined}>
-                        {option}
-                      </ThemedText>
-                    </Pressable>
-                  ))}
-                </View>
-                {centralPersons.length > 1 && (
-                  <Pressable onPress={() => removeCentralPerson(index)}>
-                    <ThemedText type="linkPrimary">Retirer cette personne</ThemedText>
-                  </Pressable>
-                )}
-              </View>
-            ))}
-            {centralPersons.length < 4 && (
-              <Pressable onPress={addCentralPerson}>
-                <ThemedText type="linkPrimary">+ Ajouter une personne centrale</ThemedText>
-              </Pressable>
-            )}
-            <View style={styles.row}>
-              <BackButton onPress={() => setStep(knownIdentity ? 0 : 1)} />
-              <NextButton disabled={!canGoNextFromStep2} onPress={() => setStep(3)} />
-            </View>
-          </>
+        {step === "centrales" && (
+          <CentralesStep
+            persons={centralPersons}
+            onRemove={removeCentralPerson}
+            draft={centralDraft}
+            onDraft={setCentralDraft}
+            onAdd={addCentralPerson}
+            canAddMore={centralPersons.length < 4}
+            canNext={canGoNextCentrales}
+            onNext={goNextFromCentrales}
+          />
         )}
 
-        {step === 3 && (
-          <>
-            <ThemedText type="title">Ses enfants</ThemedText>
-            <ThemedText themeColor="textSecondary">
-              Ajoute les enfants de {centralPersonsNames || "la personne centrale"} (facultatif, mais ça aide les
-              bonnes personnes à se reconnaître en rejoignant la famille).
-            </ThemedText>
-            {children.map((child, index) => (
-              <View key={index} style={styles.centralPersonCard}>
-                <LabeledInput
-                  value={child.firstName}
-                  onChangeText={(v) => updateChild(index, { firstName: v })}
-                  placeholder="Prénom"
-                />
-                <LabeledInput
-                  value={child.lastName}
-                  onChangeText={(v) => updateChild(index, { lastName: v })}
-                  placeholder="Nom"
-                />
-                <GenderPicker value={child.gender} onChange={(g) => updateChild(index, { gender: g })} />
-                <View style={styles.switchRow}>
-                  <ThemedText>Décédé(e)</ThemedText>
-                  <Switch value={child.isDeceased} onValueChange={(v) => updateChild(index, { isDeceased: v })} />
-                </View>
-                <Pressable onPress={() => removeChild(index)}>
-                  <ThemedText type="linkPrimary">Retirer cette personne</ThemedText>
-                </Pressable>
-              </View>
-            ))}
-            <Pressable onPress={addChild}>
-              <ThemedText type="linkPrimary">+ Ajouter un enfant</ThemedText>
-            </Pressable>
-            <View style={styles.row}>
-              <BackButton onPress={() => setStep(2)} />
-              <NextButton disabled={!canGoNextFromStep3} onPress={() => setStep(4)} />
-            </View>
-          </>
+        {step === "enfants" && (
+          <EnfantsStep
+            parentNames={centralPersons.map((cp) => cp.firstName.trim()).filter((n) => n.length > 0).join(" et ") || "la personne centrale"}
+            kids={children}
+            onRemove={removeChild}
+            draft={childDraft}
+            onDraft={setChildDraft}
+            onAdd={addChild}
+            submitting={submitting}
+            error={error}
+            onNext={createFamily}
+          />
         )}
 
-        {step === 4 && (
-          <>
-            <ThemedText type="title">Récapitulatif</ThemedText>
-            <ThemedText>Famille : {familyName}</ThemedText>
-            <ThemedText>
-              Toi : {myFirstName} {myLastName}
-            </ThemedText>
-            {centralPersons.map((cp, index) => (
-              <ThemedText key={index}>
-                {cp.firstName} {cp.lastName} — {cp.relationshipLabel}
-                {cp.isDeceased ? " (décédé·e)" : ""}
-              </ThemedText>
-            ))}
-            {children.map((child, index) => (
-              <ThemedText key={index}>
-                {child.firstName} {child.lastName} (enfant de {centralPersonsNames})
-              </ThemedText>
-            ))}
-            {error.length > 0 && <ThemedText themeColor="text">{error}</ThemedText>}
-            <View style={styles.row}>
-              <BackButton onPress={() => setStep(3)} />
-              <Pressable
-                onPress={createFamily}
-                disabled={submitting}
-                style={[styles.primaryButton, submitting && { opacity: 0.6 }]}
-              >
-                <ThemedText style={{ color: "#ffffff" }}>
-                  {submitting ? "Création…" : "Créer la famille"}
-                </ThemedText>
-              </Pressable>
-            </View>
-          </>
-        )}
-
-        {step === 5 && inviteLink && (
-          <>
-            <ThemedText type="title">Famille créée 🎉</ThemedText>
-            <ThemedText themeColor="textSecondary">
-              Partage ce lien avec les autres membres pour qu&apos;ils rejoignent la famille :
-            </ThemedText>
-            <ThemedText selectable style={styles.inviteLink}>
-              {inviteLink}
-            </ThemedText>
-            <Pressable onPress={copyInviteLink} style={styles.secondaryButton}>
-              <ThemedText>{copied ? "Copié !" : "Copier le lien"}</ThemedText>
-            </Pressable>
-            <Pressable
-              onPress={() => router.replace({ pathname: "/home", params: createdFamilyId ? { family: createdFamilyId } : {} })}
-              style={styles.primaryButton}
-            >
-              <ThemedText style={{ color: "#ffffff" }}>Continuer</ThemedText>
-            </Pressable>
-          </>
+        {step === "fin" && inviteLink && (
+          <FinStep
+            familyName={createdFamilyName}
+            symbol={emblemSymbol}
+            color={emblemColor}
+            letters={letters}
+            memberCount={1 + centralPersons.length + children.length}
+            inviteLink={inviteLink}
+            copied={copied}
+            onCopy={copyInviteLink}
+            onShare={shareInviteLink}
+            onGoHome={() =>
+              router.replace({ pathname: "/home", params: createdFamilyId ? { family: createdFamilyId } : {} })
+            }
+          />
         )}
       </ScrollView>
-    </ThemedView>
+    </View>
   );
 }
 
-function LabeledInput(props: { value: string; onChangeText: (v: string) => void; placeholder: string }) {
+function Header({ title, stepKey, onBack }: { title: string; stepKey: StepKey; onBack: () => void }) {
+  const idx = STEP_INDEX[stepKey];
   return (
-    <TextInput
-      value={props.value}
-      onChangeText={props.onChangeText}
-      placeholder={props.placeholder}
-      style={styles.input}
-    />
+    <>
+      <View style={styles.headerRow}>
+        <Pressable accessibilityLabel="Étape précédente" onPress={onBack} style={styles.backButton}>
+          <Svg width={24} height={24} viewBox="0 0 24 24" fill="none" stroke={S.ink} strokeWidth={2.6}>
+            <Path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+          </Svg>
+        </Pressable>
+        <Text style={styles.headerTitle} numberOfLines={1}>
+          {title}
+        </Text>
+      </View>
+      {stepKey !== "fin" && (
+        <View style={styles.progressWrap}>
+          <View style={styles.progressRow}>
+            {STEP_NAMES.map((_, i) => (
+              <View
+                key={i}
+                style={[
+                  styles.progressBar,
+                  i === idx ? styles.progressBarActive : i < idx ? styles.progressBarDone : styles.progressBarTodo,
+                ]}
+              />
+            ))}
+          </View>
+          <Text style={styles.progressLabel}>
+            Étape {idx + 1} sur 5 · {STEP_NAMES[idx]}
+          </Text>
+        </View>
+      )}
+    </>
+  );
+}
+
+function FamilleStep({
+  surname,
+  onSurname,
+  symbol,
+  color,
+  letters,
+  onLetters,
+  onRandomize,
+  onSymbol,
+  onColor,
+  canNext,
+  onNext,
+}: {
+  surname: string;
+  onSurname: (v: string) => void;
+  symbol: EmblemSymbol;
+  color: EmblemColor;
+  letters: string;
+  onLetters: (v: string) => void;
+  onRandomize: () => void;
+  onSymbol: (s: EmblemSymbol) => void;
+  onColor: (c: EmblemColor) => void;
+  canNext: boolean;
+  onNext: () => void;
+}) {
+  return (
+    <>
+      <View style={styles.card}>
+        <View style={{ gap: 6 }}>
+          <Text style={styles.inputLabel}>Nom de la famille</Text>
+          <View style={styles.nameInputRow}>
+            <Text style={styles.nameInputPrefix}>Famille</Text>
+            <TextInput value={surname} onChangeText={onSurname} placeholder="Chardaire" style={styles.nameInput} />
+          </View>
+        </View>
+
+        <View style={styles.emblemPreviewRow}>
+          <EmblemButton symbol={symbol} color={color} letters={letters || "··"} size={88} />
+          <View style={{ flex: 1, gap: 8 }}>
+            <Text style={styles.eyebrow}>Son emblème</Text>
+            <Text style={styles.emblemTitle}>
+              {SYMBOL_LABELS[symbol]} {EMBLEM_PALETTE[color] ? COLOR_LABELS[color].toLowerCase() : ""}
+            </Text>
+            <Pressable onPress={onRandomize} style={styles.randomButton}>
+              <Text style={styles.randomButtonText}>⚄ Au hasard</Text>
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={{ gap: 8 }}>
+          <Text style={styles.inputLabel}>Symbole</Text>
+          <View style={styles.row}>
+            {EMBLEM_SYMBOLS.map((s) => (
+              <Pressable key={s} accessibilityLabel={s} onPress={() => onSymbol(s)} style={[styles.swatch, s === symbol && styles.swatchSelected]}>
+                <LogoSymbol symbol={s} color={color} size={44} />
+              </Pressable>
+            ))}
+          </View>
+          <Text style={styles.footnote}>Une vingtaine de symboles à dessiner : animaux et objets familiers.</Text>
+        </View>
+
+        <View style={{ gap: 8 }}>
+          <Text style={styles.inputLabel}>Couleur</Text>
+          <View style={styles.row}>
+            {EMBLEM_COLORS.map((c) => (
+              <Pressable
+                key={c}
+                accessibilityLabel={c}
+                onPress={() => onColor(c)}
+                style={[styles.colorDot, { backgroundColor: EMBLEM_PALETTE[c].main }, c === color && styles.colorDotSelected]}
+              />
+            ))}
+          </View>
+        </View>
+
+        <View style={styles.lettersRow}>
+          <Text style={styles.inputLabel}>Lettres</Text>
+          <TextInput value={letters} onChangeText={(v) => onLetters(v.toUpperCase().slice(0, 2))} maxLength={2} style={styles.lettersInput} />
+          <Text style={[styles.footnote, { flex: 1 }]}>les 2 premières lettres du nom, modifiables</Text>
+        </View>
+      </View>
+
+      <NextButton disabled={!canNext} onPress={onNext} />
+      <Text style={styles.footnoteCenter}>Seul le créateur de la famille pourra changer l&apos;emblème ensuite.</Text>
+    </>
+  );
+}
+
+const SYMBOL_LABELS: Record<EmblemSymbol, string> = { vache: "Vache", lezard: "Lézard", chien: "Chien" };
+const COLOR_LABELS: Record<EmblemColor, string> = {
+  bleu: "Bleue",
+  rouge: "Rouge",
+  jaune: "Jaune",
+  vert: "Verte",
+  orange: "Orange",
+  rose: "Rose",
+  violet: "Violette",
+  brun: "Brune",
+};
+
+function ToiStep({
+  firstName,
+  lastName,
+  gender,
+  onFirstName,
+  onLastName,
+  onGender,
+  canNext,
+  onNext,
+}: {
+  firstName: string;
+  lastName: string;
+  gender: Gender;
+  onFirstName: (v: string) => void;
+  onLastName: (v: string) => void;
+  onGender: (g: Gender) => void;
+  canNext: boolean;
+  onNext: () => void;
+}) {
+  return (
+    <>
+      <Text style={styles.stepTitle}>Et toi, qui es-tu ?</Text>
+      <View style={styles.card}>
+        <View style={styles.meRow}>
+          <View style={styles.meRond}>
+            <Text style={styles.meRondText}>{firstName.charAt(0).toUpperCase() || "?"}</Text>
+          </View>
+          <Text style={[styles.footnote, { flex: 1 }]}>Ton rond dans l&apos;arbre. Il prend l&apos;initiale de ton prénom.</Text>
+        </View>
+        <LabeledInput label="Prénom" value={firstName} onChangeText={onFirstName} />
+        <LabeledInput label="Nom" value={lastName} onChangeText={onLastName} />
+        <GenderPicker value={gender} onChange={onGender} />
+      </View>
+      <Text style={styles.footnoteCenter}>Étape sautée si tu as déjà une famille : on reprend ta fiche.</Text>
+      <NextButton disabled={!canNext} onPress={onNext} />
+    </>
+  );
+}
+
+function CentralesStep({
+  persons,
+  onRemove,
+  draft,
+  onDraft,
+  onAdd,
+  canAddMore,
+  canNext,
+  onNext,
+}: {
+  persons: CentralPerson[];
+  onRemove: (i: number) => void;
+  draft: CentralPerson;
+  onDraft: (d: CentralPerson) => void;
+  onAdd: () => void;
+  canAddMore: boolean;
+  canNext: boolean;
+  onNext: () => void;
+}) {
+  return (
+    <>
+      <Text style={styles.stepTitle}>Autour de qui tourne la famille ?</Text>
+      <Text style={styles.stepSub}>Souvent les grands-parents : la plupart des questions parleront d&apos;eux. 1 à 4 personnes.</Text>
+
+      {persons.map((cp, i) => (
+        <DoneTile
+          key={i}
+          letter={cp.firstName.charAt(0).toUpperCase()}
+          name={`${cp.firstName} ${cp.lastName}`}
+          detail={`Ta ${cp.relationshipLabel.toLowerCase()}`}
+          central
+          onEdit={() => onRemove(i)}
+        />
+      ))}
+
+      {persons.length < 4 && (
+        <View style={styles.draftCard}>
+          <View style={styles.rowGap}>
+            <TextInput value={draft.firstName} onChangeText={(v) => onDraft({ ...draft, firstName: v })} placeholder="Prénom" style={styles.halfInput} />
+            <TextInput value={draft.lastName} onChangeText={(v) => onDraft({ ...draft, lastName: v })} placeholder="Nom" style={styles.halfInput} />
+          </View>
+          <GenderPicker value={draft.gender} onChange={(g) => onDraft({ ...draft, gender: g })} />
+          <View style={{ gap: 8 }}>
+            <Text style={styles.inputLabel}>Son lien avec toi</Text>
+            <View style={styles.chipsRow}>
+              {RELATIONSHIP_OPTIONS.map((option) => (
+                <Pressable
+                  key={option}
+                  onPress={() => onDraft({ ...draft, relationshipLabel: option })}
+                  style={[styles.relChip, draft.relationshipLabel === option && styles.relChipOn]}
+                >
+                  <Text style={[styles.relChipText, draft.relationshipLabel === option && styles.relChipOnText]}>{option}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+          <View style={styles.switchRow}>
+            <Text style={styles.switchLabel}>{draft.gender === "homme" ? "Il est décédé" : "Elle est décédée"}</Text>
+            <Switch value={draft.isDeceased} onValueChange={(v) => onDraft({ ...draft, isDeceased: v })} trackColor={{ true: S.action }} />
+          </View>
+        </View>
+      )}
+
+      {canAddMore && (
+        <Pressable onPress={onAdd} style={styles.addButton}>
+          <Text style={styles.addButtonText}>+ Ajouter une personne centrale</Text>
+        </Pressable>
+      )}
+
+      <NextButton disabled={!canNext} onPress={onNext} label="Suivant" />
+    </>
+  );
+}
+
+function EnfantsStep({
+  parentNames,
+  kids,
+  onRemove,
+  draft,
+  onDraft,
+  onAdd,
+  submitting,
+  error,
+  onNext,
+}: {
+  parentNames: string;
+  kids: ChildPerson[];
+  onRemove: (i: number) => void;
+  draft: ChildPerson;
+  onDraft: (d: ChildPerson) => void;
+  onAdd: () => void;
+  submitting: boolean;
+  error: string;
+  onNext: () => void;
+}) {
+  return (
+    <>
+      <Text style={styles.stepTitle}>Les enfants de {parentNames}</Text>
+      <Text style={styles.stepSub}>
+        Facultatif, mais chacun se retrouvera plus facilement en rejoignant la famille.
+      </Text>
+
+      {kids.map((c, i) => (
+        <DoneTile
+          key={i}
+          letter={c.firstName.charAt(0).toUpperCase()}
+          name={`${c.firstName} ${c.lastName}`}
+          detail={`Enfant de ${parentNames}`}
+          onEdit={() => onRemove(i)}
+        />
+      ))}
+
+      <View style={styles.draftCard}>
+        <View style={styles.rowGap}>
+          <TextInput value={draft.firstName} onChangeText={(v) => onDraft({ ...draft, firstName: v })} placeholder="Prénom" style={styles.halfInput} />
+          <TextInput value={draft.lastName} onChangeText={(v) => onDraft({ ...draft, lastName: v })} placeholder="Nom" style={styles.halfInput} />
+        </View>
+        <GenderPicker value={draft.gender} onChange={(g) => onDraft({ ...draft, gender: g })} />
+        <View style={styles.switchRow}>
+          <Text style={styles.switchLabel}>{draft.gender === "homme" ? "Il est décédé" : "Elle est décédée"}</Text>
+          <Switch value={draft.isDeceased} onValueChange={(v) => onDraft({ ...draft, isDeceased: v })} trackColor={{ true: S.action }} />
+        </View>
+      </View>
+
+      <Pressable onPress={onAdd} style={styles.addButton}>
+        <Text style={styles.addButtonText}>+ Ajouter un enfant</Text>
+      </Pressable>
+
+      {error.length > 0 && <Text style={styles.errorText}>{error}</Text>}
+      <NextButton disabled={submitting} onPress={onNext} label={submitting ? "Création…" : "Créer la famille"} />
+    </>
+  );
+}
+
+function FinStep({
+  familyName,
+  symbol,
+  color,
+  letters,
+  memberCount,
+  inviteLink,
+  copied,
+  onCopy,
+  onShare,
+  onGoHome,
+}: {
+  familyName: string;
+  symbol: EmblemSymbol;
+  color: EmblemColor;
+  letters: string;
+  memberCount: number;
+  inviteLink: string;
+  copied: boolean;
+  onCopy: () => void;
+  onShare: () => void;
+  onGoHome: () => void;
+}) {
+  return (
+    <>
+      <View style={styles.finHero}>
+        <EmblemButton symbol={symbol} color={color} letters={letters} size={96} />
+        <Text style={styles.finTitle}>{familyName} est prête !</Text>
+        <Text style={styles.finSub}>
+          {memberCount} personne{memberCount === 1 ? "" : "s"} dans l&apos;arbre
+        </Text>
+      </View>
+
+      <View style={styles.card}>
+        <Text style={styles.emblemTitle}>Invite les autres</Text>
+        <Text style={styles.footnote}>Un seul lien pour tout le monde : chacun se choisira dans la liste, ou se présentera.</Text>
+        <View style={styles.linkBox}>
+          <Text style={styles.linkBoxText} numberOfLines={1}>
+            {inviteLink}
+          </Text>
+        </View>
+        <View style={styles.rowGap}>
+          <Pressable onPress={onShare} style={styles.shareButton}>
+            <Text style={styles.shareButtonText}>Partager</Text>
+          </Pressable>
+          <Pressable onPress={onCopy} style={styles.copyButton}>
+            <Text style={styles.copyButtonText}>{copied ? "Copié !" : "Copier"}</Text>
+          </Pressable>
+        </View>
+      </View>
+
+      <Pressable onPress={onGoHome} style={styles.goHomeButton}>
+        <Text style={styles.goHomeButtonText}>Aller à l&apos;accueil de la famille</Text>
+      </Pressable>
+    </>
+  );
+}
+
+function DoneTile({
+  letter,
+  name,
+  detail,
+  central,
+  onEdit,
+}: {
+  letter: string;
+  name: string;
+  detail: string;
+  central?: boolean;
+  onEdit: () => void;
+}) {
+  return (
+    <View style={styles.doneTile}>
+      <PersonAvatar personId={name} firstName={letter} size={46} isCentral={!!central} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={styles.doneTileName}>{name}</Text>
+        <Text style={styles.doneTileDetail}>{detail}</Text>
+      </View>
+      <Pressable onPress={onEdit}>
+        <Text style={styles.editLink}>✎ Modifier</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+function LabeledInput(props: { label: string; value: string; onChangeText: (v: string) => void }) {
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={styles.inputLabel}>{props.label}</Text>
+      <TextInput value={props.value} onChangeText={props.onChangeText} style={styles.input} />
+    </View>
   );
 }
 
 function GenderPicker(props: { value: Gender; onChange: (g: Gender) => void }) {
   return (
-    <View style={styles.chipsRow}>
-      {(["femme", "homme"] as const).map((g) => (
-        <Pressable
-          key={g}
-          onPress={() => props.onChange(g)}
-          style={[styles.chip, props.value === g && styles.chipSelected]}
-        >
-          <ThemedText style={props.value === g ? { color: "#ffffff" } : undefined}>
-            {g === "femme" ? "Femme" : "Homme"}
-          </ThemedText>
-        </Pressable>
-      ))}
+    <View style={{ gap: 8 }}>
+      <Text style={styles.inputLabel}>Tu es</Text>
+      <View style={styles.rowGap}>
+        {(["femme", "homme"] as const).map((g) => (
+          <Pressable key={g} onPress={() => props.onChange(g)} style={[styles.chip, props.value === g && styles.chipOn]}>
+            <Text style={[styles.chipText, props.value === g && styles.chipOnText]}>{g === "femme" ? "une femme" : "un homme"}</Text>
+          </Pressable>
+        ))}
+      </View>
     </View>
   );
 }
 
-function NextButton(props: { disabled: boolean; onPress: () => void }) {
+function NextButton({ disabled, onPress, label = "Suivant" }: { disabled: boolean; onPress: () => void; label?: string }) {
   return (
-    <Pressable
-      onPress={props.onPress}
-      disabled={props.disabled}
-      style={[styles.primaryButton, props.disabled && { opacity: 0.5 }]}
-    >
-      <ThemedText style={{ color: "#ffffff" }}>Suivant</ThemedText>
-    </Pressable>
-  );
-}
-
-function BackButton(props: { onPress: () => void }) {
-  return (
-    <Pressable onPress={props.onPress} style={styles.secondaryButton}>
-      <ThemedText>Retour</ThemedText>
+    <Pressable onPress={onPress} disabled={disabled} style={[styles.primaryButton, disabled && { opacity: 0.5 }]}>
+      <Text style={styles.primaryButtonText}>{label}</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  input: {
-    borderWidth: 1,
-    borderColor: "#999999",
-    borderRadius: 8,
-    padding: Spacing.three,
-    width: "100%",
-  },
-  row: {
-    flexDirection: "row",
-    gap: Spacing.three,
-  },
-  switchRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: Spacing.two,
-  },
-  chipsRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: Spacing.two,
-  },
-  chip: {
-    borderWidth: 1,
-    borderColor: "#999999",
-    borderRadius: 16,
-    paddingVertical: Spacing.two,
-    paddingHorizontal: Spacing.three,
-  },
-  chipSelected: {
-    backgroundColor: "#3c87f7",
-    borderColor: "#3c87f7",
-  },
-  centralPersonCard: {
-    borderWidth: 1,
-    borderColor: "#cccccc",
-    borderRadius: 12,
-    padding: Spacing.three,
-    gap: Spacing.two,
-  },
-  primaryButton: {
-    backgroundColor: "#3c87f7",
-    borderRadius: 8,
-    paddingVertical: Spacing.three,
-    paddingHorizontal: Spacing.four,
-    alignItems: "center",
-  },
-  secondaryButton: {
-    borderWidth: 1,
-    borderColor: "#999999",
-    borderRadius: 8,
-    paddingVertical: Spacing.three,
-    paddingHorizontal: Spacing.four,
-    alignItems: "center",
-  },
-  inviteLink: {
-    borderWidth: 1,
-    borderColor: "#999999",
-    borderRadius: 8,
-    padding: Spacing.three,
-  },
+  screen: { flex: 1 },
+  headerRow: { flexDirection: "row", alignItems: "center", gap: 4, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 4 },
+  backButton: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  headerTitle: { flex: 1, fontFamily: FONTS.titleMedium, fontSize: 25, color: S.ink },
+  progressWrap: { gap: 6, paddingHorizontal: 20, paddingTop: 2, paddingBottom: 10 },
+  progressRow: { flexDirection: "row", gap: 6 },
+  progressBar: { flex: 1, height: 8, borderRadius: 4 },
+  progressBarActive: { flex: 2.4, backgroundColor: S.action },
+  progressBarDone: { backgroundColor: S.action, opacity: 0.55 },
+  progressBarTodo: { backgroundColor: "rgba(255,244,232,0.7)" },
+  progressLabel: { fontSize: 13, fontFamily: FONTS.bodyHeavy, color: S.inkOnGround },
+
+  main: { padding: 16, paddingTop: 4, paddingBottom: 24, gap: 12, maxWidth: 480, width: "100%", alignSelf: "center" },
+  stepTitle: { fontFamily: FONTS.titleMedium, fontSize: 24, lineHeight: 27, color: S.ink, paddingHorizontal: 4 },
+  stepSub: { fontSize: 14, fontFamily: FONTS.bodyBold, color: S.inkOnGround, paddingHorizontal: 4, marginTop: -4 },
+
+  card: { gap: 14, padding: 18, borderRadius: RADIUS.card, backgroundColor: S.cream, ...solidShadow() },
+  inputLabel: { fontSize: 13, fontFamily: FONTS.bodyHeavy, color: S.inkSoft },
+  input: { height: 50, paddingHorizontal: 14, borderWidth: 2, borderColor: "#EAD9BD", borderRadius: 14, backgroundColor: S.white, fontFamily: FONTS.bodyBold, fontSize: 17, color: S.ink },
+  halfInput: { flex: 1, minWidth: 0, height: 50, paddingHorizontal: 14, borderWidth: 2, borderColor: "#EAD9BD", borderRadius: 14, backgroundColor: S.white, fontFamily: FONTS.bodyBold, fontSize: 17, color: S.ink },
+
+  nameInputRow: { flexDirection: "row", alignItems: "center", gap: 8, height: 50, paddingHorizontal: 14, borderWidth: 2, borderColor: "#EAD9BD", borderRadius: 14, backgroundColor: S.white },
+  nameInputPrefix: { fontSize: 17, fontFamily: FONTS.bodyBold, color: S.inkSoft },
+  nameInput: { flex: 1, fontFamily: FONTS.bodyBold, fontSize: 17, color: S.ink },
+
+  emblemPreviewRow: { flexDirection: "row", alignItems: "center", gap: 16, paddingTop: 4 },
+  eyebrow: { fontSize: 12, fontFamily: FONTS.bodyHeavy, letterSpacing: 0.6, textTransform: "uppercase", color: S.action },
+  emblemTitle: { fontFamily: FONTS.titleMedium, fontSize: 21, color: S.ink },
+  randomButton: { alignSelf: "flex-start", minHeight: 40, paddingHorizontal: 14, borderWidth: 2, borderColor: S.action, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  randomButtonText: { fontFamily: FONTS.bodyHeavy, fontSize: 14, color: S.action },
+
+  row: { flexDirection: "row", gap: 10, flexWrap: "wrap" },
+  rowGap: { flexDirection: "row", gap: 10 },
+  swatch: { padding: 3, borderRadius: 999, borderWidth: 3, borderColor: "transparent" },
+  swatchSelected: { borderColor: S.action },
+  colorDot: { width: 32, height: 32, borderRadius: 16, borderWidth: 3, borderColor: S.white },
+  colorDotSelected: { borderColor: S.ink, boxShadow: `0px 0px 0px 3px ${S.ink}` },
+  footnote: { fontSize: 12, fontFamily: FONTS.bodyBold, color: S.inkSoft },
+  footnoteCenter: { textAlign: "center", fontSize: 13, fontFamily: FONTS.bodyBold, color: S.inkOnGround, paddingHorizontal: 6 },
+
+  lettersRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  lettersInput: { width: 64, height: 42, paddingHorizontal: 10, borderWidth: 2, borderColor: "#EAD9BD", borderRadius: 12, backgroundColor: S.white, fontFamily: FONTS.titleMedium, fontSize: 18, letterSpacing: 1, textAlign: "center", color: S.ink },
+
+  meRow: { flexDirection: "row", alignItems: "center", gap: 14 },
+  meRond: { width: 64, height: 64, borderRadius: 32, borderWidth: 3, borderColor: S.white, backgroundColor: EMBLEM_PALETTE.orange.main, alignItems: "center", justifyContent: "center", ...solidShadow("rgba(138,58,18,0.18)", 3) },
+  meRondText: { fontFamily: FONTS.titleMedium, fontSize: 26, color: EMBLEM_PALETTE.orange.dark },
+
+  chip: { flex: 1, minHeight: 44, borderRadius: 22, borderWidth: 2, borderColor: "#EAD9BD", alignItems: "center", justifyContent: "center" },
+  chipOn: { borderWidth: 3, borderColor: S.action, backgroundColor: S.white },
+  chipText: { fontFamily: FONTS.bodyHeavy, fontSize: 15, color: S.inkSoft },
+  chipOnText: { color: S.action },
+  chipsRow: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  relChip: { minHeight: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 2, borderColor: "#EAD9BD", alignItems: "center", justifyContent: "center" },
+  relChipOn: { borderWidth: 2, borderColor: S.action, backgroundColor: S.action },
+  relChipText: { fontFamily: FONTS.bodyBold, fontSize: 14, color: S.inkSoft },
+  relChipOnText: { color: S.white },
+  switchRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  switchLabel: { fontSize: 15, fontFamily: FONTS.bodyHeavy, color: S.ink },
+
+  doneTile: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12, borderRadius: 22, backgroundColor: "rgba(255,244,232,0.8)", borderWidth: 2, borderColor: S.white },
+  doneTileName: { fontSize: 17, fontFamily: FONTS.bodyHeavy, color: S.ink },
+  doneTileDetail: { fontSize: 14, fontFamily: FONTS.bodyBold, color: S.inkSoft },
+  editLink: { fontSize: 14, fontFamily: FONTS.bodyHeavy, color: S.action },
+
+  draftCard: { gap: 12, padding: 16, borderRadius: 26, backgroundColor: S.cream, borderWidth: 3, borderColor: S.action, ...solidShadow("rgba(138,58,18,0.25)", 6) },
+  addButton: { minHeight: 50, borderRadius: 25, borderWidth: 2, borderColor: S.action, borderStyle: "dashed", backgroundColor: "rgba(255,244,232,0.35)", alignItems: "center", justifyContent: "center" },
+  addButtonText: { fontFamily: FONTS.bodyHeavy, fontSize: 16, color: S.action },
+
+  primaryButton: { minHeight: 54, borderRadius: 27, backgroundColor: S.action, alignItems: "center", justifyContent: "center", ...solidShadow(S.actionShadow, 5) },
+  primaryButtonText: { color: S.white, fontFamily: FONTS.bodyHeavy, fontSize: 17 },
+  errorText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: S.alertInk },
+
+  finHero: { alignItems: "center", gap: 10, paddingVertical: 10 },
+  finTitle: { marginTop: 6, fontFamily: FONTS.titleMedium, fontSize: 27, lineHeight: 30, color: S.ink, textAlign: "center" },
+  finSub: { fontSize: 15, fontFamily: FONTS.bodyBold, color: S.inkOnGround },
+
+  linkBox: { height: 48, paddingHorizontal: 14, justifyContent: "center", borderWidth: 2, borderColor: "#D9BFA0", borderStyle: "dashed", borderRadius: 14, backgroundColor: S.white },
+  linkBoxText: { fontSize: 15, fontFamily: FONTS.bodyHeavy, color: S.inkSoft },
+  shareButton: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 52, borderRadius: 26, backgroundColor: S.action, ...solidShadow(S.actionShadow, 5) },
+  shareButtonText: { color: S.white, fontFamily: FONTS.bodyHeavy, fontSize: 16 },
+  copyButton: { minHeight: 52, paddingHorizontal: 20, borderRadius: 26, borderWidth: 2, borderColor: S.action, alignItems: "center", justifyContent: "center" },
+  copyButtonText: { color: S.action, fontFamily: FONTS.bodyHeavy, fontSize: 16 },
+
+  goHomeButton: { marginTop: "auto", minHeight: 50, borderRadius: 25, borderWidth: 2, borderColor: S.white, backgroundColor: "rgba(255,244,232,0.55)", alignItems: "center", justifyContent: "center" },
+  goHomeButtonText: { fontFamily: FONTS.bodyHeavy, fontSize: 16, color: S.ink },
 });
