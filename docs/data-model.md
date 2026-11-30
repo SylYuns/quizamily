@@ -154,22 +154,25 @@ monthly_family_stats       -- une ligne par famille et par mois
   correct_total, expected_total   -- jauge « Ensemble, N bonnes réponses sur M »
   primary key (family_id, month)
 
-fact_reactions              -- existe déjà (migration init) ; à compléter (2026-11-25) :
+fact_reactions              -- existe déjà (migration init) ; complété le 2026-11-30 (2026-11-25) :
   id, fact_id, person_id, emoji, created_at
                            -- emoji limité aux 6 de l'appli (check : 😮 😂 ❤️ 👏 🤔 👍) ; unique (fact_id, person_id, emoji) :
-                           -- plusieurs emojis différents par personne, chacun une fois ; toucher = ajouter/retirer
+                           -- plusieurs emojis différents par personne, chacun une fois ; toucher = ajouter/retirer.
+                           -- Insertion refusée tant que le fait n'est pas révélé (fact_is_revealed(), policy insert).
 
-fact_comments               -- existe déjà ; à compléter (2026-11-25) :
+fact_comments               -- existe déjà ; complété le 2026-11-30 (2026-11-25) :
   id, fact_id, person_id, body, created_at
-  updated_at                -- À AJOUTER : modification de son propre commentaire (« modifié »)
+  updated_at                -- fait le 2026-11-30 : modification de son propre commentaire (« modifié »)
                            -- suppression : seulement son propre commentaire ; texte seul (pas de photo : les photos iront
-                           -- sur le souvenir lui-même, fact_attachments)
+                           -- sur le souvenir lui-même, fact_attachments). Insertion refusée tant que le fait n'est pas révélé.
 
-fact_comment_reads          -- À AJOUTER (2026-11-25) : pour signaler les nouveaux commentaires (accueil, Historique)
+fact_comment_reads          -- fait le 2026-11-30 (2026-11-25) : pour signaler les nouveaux commentaires (accueil, Historique)
   person_id, fact_id, last_read_at
   primary key (person_id, fact_id)
-                           -- mis à jour quand le joueur ouvre la discussion ; « nouveaux » = commentaires des autres
-                           -- créés après last_read_at (ou tous, s'il n'y a pas de ligne)
+                           -- mis à jour quand le joueur ouvre la discussion (src/components/fact-discussion.tsx) ;
+                           -- « nouveaux » = commentaires des autres créés après last_read_at (ou tous, s'il n'y a pas de ligne).
+                           -- get_unread_discussion_summary (accueil) et get_history_questions.fresh_comment_count
+                           -- (Historique, Bilan du mois) s'appuient dessus.
 ```
 
 ## Notes de conception

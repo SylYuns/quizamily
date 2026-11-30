@@ -23,6 +23,7 @@ import {
 } from "react-native";
 
 import { AnswerInput } from "@/components/answer-input";
+import { DiscussionThread, ReactionsRow, useFactDiscussion } from "@/components/fact-discussion";
 import { FamilyHeaderBar } from "@/components/family-header";
 import { PersonAvatar } from "@/components/soleil";
 import { FONTS, RADIUS, S, solidShadow, sunsetBackground } from "@/constants/soleil";
@@ -226,6 +227,8 @@ export default function RevealScreen() {
   const [decidingCorrection, setDecidingCorrection] = useState(false);
 
   const didLoad = useRef(false);
+
+  const discussion = useFactDiscussion(factId, myPersonId);
 
   async function loadFactExtras(fId: string) {
     // La bonne réponse n'est plus lisible directement sur facts (migration
@@ -595,6 +598,7 @@ export default function RevealScreen() {
                     {reveal.contextText}
                   </Text>
                 )}
+                <ReactionsRow reactions={discussion.reactions} myPersonId={myPersonId} onToggle={discussion.toggleReaction} />
               </View>
 
               {answerHistory.length > 0 && (
@@ -697,6 +701,17 @@ export default function RevealScreen() {
                   </>
                 )}
               </View>
+
+              {factId && (
+                <DiscussionThread
+                  comments={discussion.comments}
+                  authorPersonId={authorPersonId}
+                  myPersonId={myPersonId}
+                  onSend={discussion.sendComment}
+                  onSaveEdit={discussion.saveEdit}
+                  onDelete={discussion.deleteComment}
+                />
+              )}
 
               <Pressable
                 onPress={() =>

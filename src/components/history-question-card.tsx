@@ -21,6 +21,7 @@ export type HistoryQuestion = {
   finderCount: number;
   totalCount: number;
   commentCount: number;
+  freshCommentCount: number;
 };
 
 function dateLabel(iso: string): string {
@@ -74,6 +75,13 @@ export function HistoryQuestionCard({ question, familyId }: { question: HistoryQ
             <Text style={styles.commentsBadgeText}>{question.commentCount}</Text>
           </View>
         )}
+        {question.freshCommentCount > 0 && (
+          <View style={styles.freshBadge}>
+            <Text style={styles.freshBadgeText}>
+              {question.freshCommentCount} nouve{question.freshCommentCount === 1 ? "au" : "aux"}
+            </Text>
+          </View>
+        )}
         <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={S.action} strokeWidth={2.6}>
           <Path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
@@ -95,4 +103,6 @@ const styles = StyleSheet.create({
   foundText: { flex: 1, fontSize: 14, fontFamily: FONTS.bodyBold, color: S.inkSoft },
   commentsBadge: { flexDirection: "row", alignItems: "center", gap: 4 },
   commentsBadgeText: { fontSize: 14, fontFamily: FONTS.bodyHeavy, color: S.action },
+  freshBadge: { paddingHorizontal: 8, paddingVertical: 1, borderRadius: 10, backgroundColor: S.badgeRed },
+  freshBadgeText: { fontSize: 12, fontFamily: FONTS.bodyHeavy, color: S.white },
 });

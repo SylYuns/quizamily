@@ -11,6 +11,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Redirect, router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Path, Svg } from "react-native-svg";
 
 import { FamilyHeaderBar } from "@/components/family-header";
 import { PersonAvatar } from "@/components/soleil";
@@ -50,9 +51,10 @@ export default function HomeScreen() {
   const [profiles, setProfiles] = useState<ProfileCandidate[]>([]);
   const [reserveAlert, setReserveAlert] = useState<string | null>(null);
   const [correctionsBadge, setCorrectionsBadge] = useState(0);
+  const [discussionAlert, setDiscussionAlert] = useState<{ count: number; factsCount: number; singleQuizQuestionId: string | null } | null>(null);
 
   async function loadFamilyDashboard(familyId: string, personId: string) {
-    const [{ data: personsData }, { data: factsData }, { data: sessionsData }, { data: correctionsCount }] =
+    const [{ data: personsData }, { data: factsData }, { data: sessionsData }, { data: correctionsCount }, { data: discussionData }] =
       await Promise.all([
         supabase.from("persons").select("id, kind, first_name, is_central").eq("family_id", familyId),
         supabase.from("facts").select("id, subject_person_id").eq("family_id", familyId).eq("status", "active"),
@@ -62,6 +64,7 @@ export default function HomeScreen() {
           .eq("family_id", familyId)
           .order("created_at", { ascending: false }),
         supabase.rpc("get_my_pending_corrections_count", { p_family_id: familyId }),
+        supabase.rpc("get_unread_discussion_summary", { p_family_id: familyId }),
       ]);
 
     const familyPersons = personsData ?? [];
@@ -69,6 +72,12 @@ export default function HomeScreen() {
     const facts = factsData ?? [];
     const sessions = sessionsData ?? [];
     setCorrectionsBadge((correctionsCount as number | null) ?? 0);
+    const discussion = discussionData as { totalComments: number; factsCount: number; singleQuizQuestionId: string | null } | null;
+    setDiscussionAlert(
+      discussion && discussion.totalComments > 0
+        ? { count: discussion.totalComments, factsCount: discussion.factsCount, singleQuizQuestionId: discussion.singleQuizQuestionId }
+        : null,
+    );
 
     const factIds = facts.map((f) => f.id);
     const everPosed = new Set<string>();
@@ -393,6 +402,37 @@ export default function HomeScreen() {
           </Pressable>
         ) : null}
 
+        {discussionAlert && (
+          <Pressable
+            onPress={() =>
+              discussionAlert.factsCount === 1 && discussionAlert.singleQuizQuestionId
+                ? router.push({ pathname: "/reveal", params: { questionId: discussionAlert.singleQuizQuestionId, family: families[familyIndex]?.familyId } })
+                : router.push({ pathname: "/historique", params: { family: families[familyIndex]?.familyId, filtre: "1" } })
+            }
+            style={styles.discussionCard}
+          >
+            <View style={styles.discussionIconWrap}>
+              <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={S.sun} strokeWidth={2.4}>
+                <Path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1.1-4.6A8 8 0 1 1 21 12z" strokeLinecap="round" strokeLinejoin="round" />
+              </Svg>
+              <View style={styles.discussionBadge}>
+                <Text style={styles.discussionBadgeText}>{discussionAlert.count}</Text>
+              </View>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.discussionTitle}>Ça discute !</Text>
+              <Text style={styles.discussionSub}>
+                {discussionAlert.factsCount === 1
+                  ? `${discussionAlert.count} nouveau${discussionAlert.count === 1 ? "" : "x"} commentaire${discussionAlert.count === 1 ? "" : "s"}`
+                  : `${discussionAlert.count} nouveaux commentaires sur ${discussionAlert.factsCount} réponses`}
+              </Text>
+            </View>
+            <Svg width={18} height={18} viewBox="0 0 24 24" fill="none" stroke={S.action} strokeWidth={2.6}>
+              <Path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+            </Svg>
+          </Pressable>
+        )}
+
         {/* Toucher un profil ouvre l'arbre sur la personne, récapitulatif ouvert ; toucher
             ailleurs sur la tuile ouvre l'arbre normalement. */}
         <Pressable onPress={() => openTree()} style={styles.knowledgeTile}>
@@ -538,6 +578,27 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   badgeText: { color: S.ink, fontFamily: FONTS.bodyHeavy, fontSize: 16 },
+
+  // ---------- Ça discute ! ----------
+  discussionCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    minHeight: 60,
+    paddingVertical: 8,
+    paddingLeft: 10,
+    paddingRight: 14,
+    borderWidth: 2,
+    borderColor: S.white,
+    borderRadius: RADIUS.tile,
+    backgroundColor: S.cream,
+    ...solidShadow("rgba(138,58,18,0.18)", 4),
+  },
+  discussionIconWrap: { position: "relative", width: 40, height: 40, borderRadius: 20, backgroundColor: S.action, alignItems: "center", justifyContent: "center" },
+  discussionBadge: { position: "absolute", top: -5, right: -6, minWidth: 20, height: 20, paddingHorizontal: 5, borderRadius: 10, borderWidth: 2, borderColor: S.cream, backgroundColor: S.badgeRed, alignItems: "center", justifyContent: "center" },
+  discussionBadgeText: { fontSize: 11, fontFamily: FONTS.bodyHeavy, color: S.white },
+  discussionTitle: { fontSize: 16, fontFamily: FONTS.bodyHeavy, color: S.ink },
+  discussionSub: { fontSize: 13, fontFamily: FONTS.bodyBold, color: S.inkSoft },
 
   // ---------- Connaissances ----------
   knowledgeTile: {
