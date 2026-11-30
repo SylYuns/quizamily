@@ -107,7 +107,7 @@ But : démarrer une famille, ou rejoindre celle où l'on a été invité.
 **Simplifié pour l'implémentation initiale** : l'étape "son lien de parenté avec chaque personne centrale" est repoussée — `relationship_label` n'est aujourd'hui qu'un champ simple posé par le créateur de la famille (sa propre perception), pas une relation par paire (créateur, joueur, personne centrale). Une vraie capture par paire attend l'étape "mini arbre familial".
 
 
-### Arriver « en cours de route » : rattraper les questions passées (décidé et maquetté le 2026-11-26, à coder)
+### Arriver « en cours de route » : rattraper les questions passées (décidé et maquetté le 2026-11-26, fait le 2026-11-30)
 
 Un membre qui rejoint une famille qui joue déjà peut avoir envie de **jouer quand même** avec les questions posées avant son arrivée (idée et décisions de Sylvain, 2026-11-26).
 

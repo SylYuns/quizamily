@@ -212,6 +212,7 @@ export default function FamilySetupScreen() {
         first_name: myFirstName.trim(),
         last_name: myLastName.trim(),
         gender: myGender,
+        joined_at: new Date().toISOString(),
       });
       if (meError) throw meError;
 

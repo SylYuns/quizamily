@@ -119,8 +119,9 @@ question_recipients
   answered_at
   validated_by_person_id, validated_at   -- nullable ; null si validation automatique (réponse identique après normalisation)
 
--- À AJOUTER (2026-11-26) : rattrapage des questions posées avant l'arrivée d'un membre (ecrans.md, « Arriver en
--- cours de route »). Table à part de question_recipients pour que ces réponses ne comptent dans AUCUNE statistique.
+-- fait le 2026-11-30 (décidé et maquetté le 2026-11-26, ecrans.md « Arriver en cours de route ») : rattrapage des
+-- questions posées avant l'arrivée d'un membre. Table à part de question_recipients pour que ces réponses ne
+-- comptent dans AUCUNE statistique.
 catchup_answers
   id, quiz_question_id, person_id
   answer_given             -- nullable (null si passée)
@@ -131,9 +132,9 @@ catchup_answers
   answered_at
   unique (quiz_question_id, person_id)
 -- et sur persons (par famille) :
---   joined_at              -- À AJOUTER : moment où le joueur a réellement rejoint la famille (accepté) ; les questions
---                             révélées avant cette date sont « d'avant son arrivée »
---   catchup_mode           -- À AJOUTER : null (pas encore choisi / rien à rattraper) | 'rattrapage' | 'tout_voir'
+--   joined_at              -- fait le 2026-11-30 : moment où le joueur a réellement rejoint la famille (accepté) ;
+--                             les questions révélées avant cette date sont « d'avant son arrivée »
+--   catchup_mode           -- fait le 2026-11-30 : null (pas encore choisi / rien à rattraper) | 'rattrapage' | 'tout_voir'
 -- Les bonnes réponses des questions déjà révélées restent lisibles par tous les membres : le masquage en mode
 -- rattrapage est une règle de jeu côté appli, pas une protection (contrairement aux questions en cours).
 

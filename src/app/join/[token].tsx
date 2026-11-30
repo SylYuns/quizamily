@@ -15,12 +15,29 @@ import { FONTS, RADIUS, S, type EmblemColor, type EmblemSymbol, solidShadow, sun
 import { setPersistedFamilyId } from "@/lib/my-family";
 import { supabase } from "@/lib/supabase";
 
-async function goToJoinedFamily(personId: string) {
+// Arriver « en cours de route » (étape 6 nonies, docs/ecrans.md) : à la première arrivée dans la
+// famille, juste après l'avoir rejointe, on propose de rattraper les questions passées s'il y en
+// a — sinon, accueil directement comme avant.
+async function goToJoinedFamily(personId: string, inviterFirstName: string | null) {
   const { data: userData } = await supabase.auth.getUser();
   const userId = userData.user?.id;
-  const { data: person } = await supabase.from("persons").select("family_id").eq("id", personId).maybeSingle();
-  if (userId && person) await setPersistedFamilyId(userId, person.family_id);
-  router.replace({ pathname: "/home", params: person ? { family: person.family_id } : {} });
+  const { data: person } = await supabase.from("persons").select("family_id, first_name, gender").eq("id", personId).maybeSingle();
+  if (!person) {
+    router.replace("/home");
+    return;
+  }
+  if (userId) await setPersistedFamilyId(userId, person.family_id);
+
+  const { data: summary } = await supabase.rpc("get_catchup_summary", { p_family_id: person.family_id });
+  const hasChoice = (summary as { hasChoice?: boolean } | null)?.hasChoice ?? false;
+  if (hasChoice) {
+    router.replace({
+      pathname: "/rattrapage-bienvenue",
+      params: { family: person.family_id, firstName: person.first_name, gender: person.gender ?? "", inviter: inviterFirstName ?? "" },
+    });
+  } else {
+    router.replace({ pathname: "/home", params: { family: person.family_id } });
+  }
 }
 
 type Gender = "homme" | "femme" | null;
@@ -136,7 +153,7 @@ export default function JoinFamilyScreen() {
       setClaiming(false);
       return;
     }
-    await goToJoinedFamily(personId);
+    await goToJoinedFamily(personId, preview?.creatorFirstName ?? null);
   }
 
   async function join() {
@@ -153,7 +170,7 @@ export default function JoinFamilyScreen() {
       setJoining(false);
       return;
     }
-    await goToJoinedFamily(newPersonId as string);
+    await goToJoinedFamily(newPersonId as string, preview?.creatorFirstName ?? null);
   }
 
   if (checkingSession || (session && loadingPreview)) {

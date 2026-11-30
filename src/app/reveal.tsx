@@ -8,6 +8,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Path, Svg } from "react-native-svg";
 import {
   ActivityIndicator,
   Animated,
@@ -49,7 +50,9 @@ type RevealData = {
   correctAnswer: string | number;
   authorName: string;
   contextText: string | null;
+  revealedAt: string;
   participants: RevealParticipant[];
+  myCatchupAnswer: { answerGiven: string | number | null; result: "correct" | "incorrect" | "shown" | "skipped" } | null;
 };
 
 type PendingCorrection = {
@@ -467,8 +470,18 @@ export default function RevealScreen() {
   const isAuthor = myPersonId !== null && myPersonId === authorPersonId;
   const displayedAnswer = currentAnswerValue !== null ? currentAnswerValue : reveal?.correctAnswer ?? "";
   const myParticipant = reveal?.participants.find((p) => p.personId === myPersonId) ?? null;
-  const isWin = myParticipant?.result === "correct";
-  const isLoss = myParticipant != null && myParticipant.result !== "correct" && myParticipant.result !== "unanswered";
+  // Rattrapage (étape 6 nonies) : arrivé après la pioche, je n'ai pas de ligne question_recipients
+  // pour cette question — ma réponse (ou le fait que j'aie juste « vu » la réponse) vient alors de
+  // catchup_answers (voir src/components/history-question-card.tsx, qui écrit cette ligne avant de
+  // naviguer ici).
+  const myCatchup = reveal?.myCatchupAnswer ?? null;
+  const isCatchupView = myCatchup !== null;
+  const myCatchupAnswerGiven = myCatchup?.answerGiven ?? null;
+  const isWin = myParticipant?.result === "correct" || myCatchup?.result === "correct";
+  const isLoss =
+    (myParticipant != null && myParticipant.result !== "correct" && myParticipant.result !== "unanswered") ||
+    myCatchup?.result === "incorrect";
+  const isCatchupShown = myCatchup?.result === "shown";
   const others = (reveal?.participants ?? []).filter((p) => p.personId !== myPersonId);
   const rightRows = others.filter((p) => p.result === "correct");
   const wrongRows = others.filter((p) => p.result === "incorrect" || p.result === "voided");
@@ -514,7 +527,7 @@ export default function RevealScreen() {
 
             <View style={styles.cardHeaderRow}>
               <PersonAvatar personId={reveal.subjectPersonId} firstName={reveal.subjectName} size={44} isCentral={false} />
-              <Text style={[styles.cardLabel, { color: S.waitingSoft }]}>Révélation de la semaine</Text>
+              <Text style={[styles.cardLabel, { color: S.waitingSoft }]}>{isCatchupView ? "Rattrapage" : "Révélation de la semaine"}</Text>
             </View>
             <Text style={styles.cardQuestion}>{reveal.questionText}</Text>
 
@@ -556,7 +569,7 @@ export default function RevealScreen() {
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={styles.resultTitle}>Bravo, tu as trouvé !</Text>
                     <Text style={styles.resultSub}>
-                      Ta réponse : {formatAnswerDisplay(reveal.answerInputKind, myParticipant!.answerGiven ?? "")}
+                      Ta réponse : {formatAnswerDisplay(reveal.answerInputKind, myParticipant?.answerGiven ?? myCatchupAnswerGiven ?? "")}
                     </Text>
                   </View>
                 </View>
@@ -569,18 +582,40 @@ export default function RevealScreen() {
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={styles.resultTitle}>Raté, de peu !</Text>
                     <Text style={styles.resultSubDark}>
-                      Tu avais dit {formatAnswerDisplay(reveal.answerInputKind, myParticipant!.answerGiven ?? "")}
+                      Tu avais dit {formatAnswerDisplay(reveal.answerInputKind, myParticipant?.answerGiven ?? myCatchupAnswerGiven ?? "")}
                       {(() => {
-                        const gap = numericGap(reveal.answerInputKind, myParticipant!.answerGiven ?? "", reveal.correctAnswer);
+                        const gap = numericGap(reveal.answerInputKind, myParticipant?.answerGiven ?? myCatchupAnswerGiven ?? "", reveal.correctAnswer);
                         return gap ? ` · ${gap}` : "";
                       })()}
                     </Text>
                   </View>
                 </ShakeView>
               )}
-              {myPersonId !== null && myPersonId !== authorPersonId && !myParticipant && (
+              {isCatchupShown && (
+                <View style={styles.resultCardNeutralDashed}>
+                  <Text style={styles.catchupShownLabel}>Tu avais répondu</Text>
+                  <Text style={styles.catchupShownAnswer}>{formatAnswerDisplay(reveal.answerInputKind, myCatchupAnswerGiven ?? "")}</Text>
+                </View>
+              )}
+              {myPersonId !== null && myPersonId !== authorPersonId && !myParticipant && !myCatchup && (
                 <View style={styles.resultCardNeutral}>
                   <Text style={styles.resultSubDark}>Tu n&apos;as pas répondu cette fois.</Text>
+                </View>
+              )}
+              {myCatchup?.result === "skipped" && (
+                <View style={styles.resultCardNeutral}>
+                  <Text style={styles.resultSubDark}>Tu as choisi de passer cette question.</Text>
+                </View>
+              )}
+              {isCatchupView && (
+                <View style={styles.catchupBanner}>
+                  <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={S.waiting} strokeWidth={2.2}>
+                    <Path d="M12 12m-9 0a9 9 0 1 0 18 0a9 9 0 1 0 -18 0" />
+                    <Path d="M12 7v5l3 2" strokeLinecap="round" strokeLinejoin="round" />
+                  </Svg>
+                  <Text style={styles.catchupBannerText}>
+                    Rattrapage du {new Date(reveal.revealedAt).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
+                  </Text>
                 </View>
               )}
 
@@ -727,8 +762,15 @@ export default function RevealScreen() {
                 <Text style={styles.chevronRight}>›</Text>
               </Pressable>
 
-              <Pressable onPress={() => router.replace("/home")} style={styles.primaryButton}>
-                <Text style={styles.primaryButtonText}>Retour à l&apos;accueil</Text>
+              <Pressable
+                onPress={() =>
+                  isCatchupView
+                    ? router.replace({ pathname: "/historique", params: { family: familyId! } })
+                    : router.replace("/home")
+                }
+                style={styles.primaryButton}
+              >
+                <Text style={styles.primaryButtonText}>{isCatchupView ? "Question suivante à rattraper" : "Retour à l'accueil"}</Text>
               </Pressable>
 
               {!isAuthor && pendingCorrection?.status !== "pending" && template && familyId && (
@@ -814,6 +856,11 @@ const styles = StyleSheet.create({
   resultIconLoss: { width: 48, height: 48, borderRadius: 24, backgroundColor: S.alertBg, alignItems: "center", justifyContent: "center" },
   resultIconLossText: { color: S.alertInk, fontSize: 22, fontFamily: FONTS.bodyHeavy },
   resultCardNeutral: { padding: 16, borderRadius: RADIUS.card, backgroundColor: S.cream },
+  resultCardNeutralDashed: { gap: 6, padding: 16, borderRadius: RADIUS.card, borderWidth: 3, borderStyle: "dashed", borderColor: "#C9A27E", backgroundColor: S.cream },
+  catchupShownLabel: { fontSize: 12, fontFamily: FONTS.bodyHeavy, letterSpacing: 0.6, textTransform: "uppercase", color: S.action },
+  catchupShownAnswer: { fontFamily: FONTS.title, fontSize: 24, color: S.ink },
+  catchupBanner: { flexDirection: "row", alignItems: "center", gap: 10, padding: 12, borderRadius: 18, backgroundColor: "rgba(91,35,51,0.12)", borderWidth: 2, borderColor: "rgba(91,35,51,0.25)" },
+  catchupBannerText: { fontSize: 14, fontFamily: FONTS.bodyBold, color: S.waiting },
   resultTitle: { fontFamily: FONTS.title, fontSize: 21, color: S.ink },
   resultSub: { fontSize: 14, fontFamily: FONTS.bodyBold, color: S.inkOnGround },
   resultSubDark: { fontSize: 14, fontFamily: FONTS.bodyBold, color: S.inkSoft },
