@@ -516,7 +516,7 @@ L'écran « Archives » disparaît en tant que tel. Ses deux usages sont repris 
 
 Règle conservée : les mêmes informations pour tout le monde. Les faits pas encore posés n'apparaissent nulle part, y compris pour leur auteur (ils ne sont visibles que dans « Mes faits »).
 
-**Existant** (`src/app/archive.tsx`) : choix de la personne centrale, puis liste des questions révélées la concernant, détail via `src/app/reveal.tsx`. À garder jusqu'à ce que les écrans 10 à 12 le remplacent entièrement : écrans 10 et 11 faits le 2026-11-11, mais l'accès au détail d'une question (et aux propositions de correction sur un fait ancien) n'existe encore que depuis `archive.tsx` — reste l'écran 12 (Historique) pour pouvoir le retirer sans perdre cet accès.
+**Ancien écran Archives** (`src/app/archive.tsx`, choix de la personne centrale puis liste des questions révélées la concernant) : **supprimé le 2026-11-30**, remplacé entièrement par les écrans 10 à 12 — le détail d'une question (et les propositions de correction) s'ouvre désormais depuis une phrase du récapitulatif (écran 11) ou depuis l'Historique (écran 12), toujours via `src/app/reveal.tsx`.
 
 **Repris dans les écrans 11 et 12** (anciennes pistes d'enrichissement des archives) : regroupement par catégorie, auteur et anecdote de chaque fait, taux de bonnes réponses, recherche par mot-clé, frise chronologique de la vie d'une personne.
 
@@ -626,7 +626,7 @@ Rédaction sans IA : chaque template du catalogue a une **phrase de récapitulat
 **Questions accordées aussi (2026-11-18)** : les textes de question (`template_text`) utilisent la même notation `{forme_homme|forme_femme}` ; la règle est partagée dans `src/lib/gender.ts` (questions et récapitulatif côté app) et `apply_gender_tokens()` côté base (textes assemblés par `get_revealed_question` et `get_archive_summary`). Masculin si le genre est inconnu.
 
 Actions :
-- **Pas encore fait** : toucher une phrase → le détail de la question (même contenu que la révélation, écran 8) : réponses de chacun, auteur, anecdote, et proposition de correction. Pour l'instant, cet accès au détail (et aux propositions de correction sur un fait plus ancien que la dernière révélation) n'existe que via `src/app/archive.tsx`, gardé en attendant que cette action soit reprise ici et que l'écran 12 existe (voir écran 9 et `roadmap.md`).
+- **Fait le 2026-11-30** : toucher une phrase → le détail de la question (même contenu que la révélation, écran 8) : réponses de chacun, auteur, anecdote, et proposition de correction. Chaque phrase du panneau est un segment touchable à part (soulignement pointillé), gardé séparé côté données (`src/lib/recap.ts`, `RecapSentence`) plutôt que fusionné en un seul texte par catégorie ; ouvre `/reveal?questionId=...`. L'ancien écran Archives (`src/app/archive.tsx`), qui était le seul accès à ce détail, est supprimé.
 
 Pistes pour plus tard : frise chronologique construite à partir des faits de type date et année ; photos et enregistrements (pièces jointes).
 

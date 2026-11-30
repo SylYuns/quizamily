@@ -16,9 +16,11 @@ export type RecapFact = {
   answer: string | number;
   relatedName: string | null;
   slotValues: Record<string, string> | null;
+  quizQuestionId: string;
 };
 
-export type RecapCategory = { category: string; label: string; text: string };
+export type RecapSentence = { text: string; quizQuestionId: string };
+export type RecapCategory = { category: string; label: string; sentences: RecapSentence[] };
 
 function resolveFactSentence(fact: RecapFact, gender: "homme" | "femme" | null): string | null {
   if (!fact.recap) return null;
@@ -42,12 +44,12 @@ export function buildRecapByCategory(
   gender: "homme" | "femme" | null,
   firstName: string,
 ): RecapCategory[] {
-  const sentencesByCategory = new Map<string, string[]>();
+  const sentencesByCategory = new Map<string, RecapSentence[]>();
   for (const fact of facts) {
     const sentence = resolveFactSentence(fact, gender);
     if (!sentence) continue;
     const list = sentencesByCategory.get(fact.category) ?? [];
-    list.push(sentence);
+    list.push({ text: sentence, quizQuestionId: fact.quizQuestionId });
     sentencesByCategory.set(fact.category, list);
   }
 
@@ -62,9 +64,9 @@ export function buildRecapByCategory(
       // Les phrases recap commencent par {Sujet}/{sujet} quand elles portent sur la personne
       // elle-même ; on ne remplace que si c'est bien le cas (certaines, ex: le nom de jeune
       // fille de la mère, portent sur quelqu'un d'autre et n'ont pas à être renommées).
-      return sentence.replace(/^(Il|Elle)\b/, firstName);
+      return { ...sentence, text: sentence.text.replace(/^(Il|Elle)\b/, firstName) };
     });
-    result.push({ category, label: CATEGORY_LABELS[category] ?? category, text: adjusted.join(" ") });
+    result.push({ category, label: CATEGORY_LABELS[category] ?? category, sentences: adjusted });
   }
   return result;
 }

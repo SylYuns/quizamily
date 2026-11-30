@@ -251,6 +251,7 @@ export default function FamilyTreeScreen() {
       const rows =
         (data as
           | {
+              quizQuestionId: string;
               category: string;
               recap: string | null;
               relatedRole: string | null;
@@ -268,6 +269,7 @@ export default function FamilyTreeScreen() {
         answer: r.answer,
         relatedName: r.relatedName,
         slotValues: r.slotValues,
+        quizQuestionId: r.quizQuestionId,
       }));
       const person = personsById.get(focus!);
       setRecapCategories(buildRecapByCategory(facts, person?.gender ?? null, person?.first_name ?? ""));
@@ -776,7 +778,27 @@ export default function FamilyTreeScreen() {
                 recapCategories.map((cat) => (
                   <View key={cat.category} style={{ gap: 4 }}>
                     <Text style={styles.recapCategoryLabel}>{cat.label}</Text>
-                    <Text style={styles.recapText}>{cat.text}</Text>
+                    <Text style={styles.recapText}>
+                      {cat.sentences.map((sentence, i) => (
+                        <Text key={sentence.quizQuestionId}>
+                          <Text
+                            style={styles.recapSentenceLink}
+                            onPress={() =>
+                              router.push({
+                                pathname: "/reveal",
+                                params: {
+                                  questionId: sentence.quizQuestionId,
+                                  ...(familyId ? { family: familyId } : {}),
+                                },
+                              })
+                            }
+                          >
+                            {sentence.text}
+                          </Text>
+                          {i < cat.sentences.length - 1 ? " " : ""}
+                        </Text>
+                      ))}
+                    </Text>
                   </View>
                 ))
               )}
@@ -1103,6 +1125,11 @@ const styles = StyleSheet.create({
     letterSpacing: 0.78,
   },
   recapText: { fontSize: 16, lineHeight: 23, fontFamily: FONTS.body, color: S.ink },
+  recapSentenceLink: {
+    textDecorationLine: "underline",
+    textDecorationStyle: "dotted",
+    textDecorationColor: S.action,
+  },
   recapEmpty: { fontSize: 15, fontFamily: FONTS.bodySemi, color: S.inkSoft },
   recapDiscover: {
     alignSelf: "flex-start",
