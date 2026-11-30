@@ -60,6 +60,13 @@ question_templates         -- catalogue global, édité par nous (pas par les fa
   --   form_texts     jsonb : {"year": {"text": "...", "recap": "..."}, ...} pour les types autres
   --                  que celui par défaut (TOML : formes, text_neutre, [template.forme.<type>])
   --                  remplis pour les 17 templates concernés par scripts/build-question-templates.mjs
+  -- fait le 2026-11-30 (décidé le 2026-11-25, étape 6 octies) :
+  --   slot_options   jsonb nullable : { "<slot>": [{ "label": "...", "texte": "..." }, ...] } — choix fermé
+  --                  proposé à l'auteur pour un élément choisi qui n'est pas <pays> (ex : <diplome>) ;
+  --                  `texte` (déjà avec son déterminant, « son bac ») est stocké tel quel dans
+  --                  facts.slot_values au moment du choix — aucune relecture de slot_options n'est
+  --                  nécessaire pour l'affichage (question, récapitulatif), seulement à l'écriture
+  --                  (src/app/add-fact.tsx, généralisé depuis le mécanisme jusqu'ici propre à <pays>)
 
 list_items                 -- valeurs des listes de référence enrichissables (animaux, sports, voitures, metiers, films, personnalites)
   id, list_name, value

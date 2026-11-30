@@ -8,6 +8,8 @@ export type Template = {
   list_category?: string | null;
   related_role: string | null;
   slots: string[] | null;
+  /** Choix fermé pour un élément choisi (ex : <diplome>), par nom de slot (voir question-templates.toml). */
+  slot_options: Record<string, { label: string; texte: string }[]> | null;
   condition: string | null;
   recap: string | null;
   /** Types de réponse entre lesquels l'auteur choisit (null = un seul type, answer_input_kind). */

@@ -124,6 +124,15 @@ function pickRandomTemplate(pool: Template[], random: () => number = Math.random
   return pool[Math.floor(random() * pool.length)];
 }
 
+// Intitulé du picker d'un élément choisi à liste fermée (slot_options, voir
+// docs/question-templates.toml) : une petite question par slot plutôt qu'une dérivation
+// automatique du nom du slot, pas assez de grammaire pour ça (comme "Quel pays ?" pour <pays>,
+// seul cas spécial avant la généralisation du 2026-11-30).
+const SLOT_OPTIONS_LABELS: Record<string, string> = {
+  diplome: "Quel diplôme ?",
+  ceremonie: "Quelle cérémonie ?",
+};
+
 function previewQuestionText(
   t: Template,
   subjectName: string,
@@ -1191,20 +1200,42 @@ function OpenTileEditor(props: {
         </View>
       )}
 
-      {missingSlots.map((slot) =>
-        slot === "pays" ? (
+      {missingSlots.map((slot) => {
+        if (slot === "pays") {
+          return (
+            <View key={slot} style={{ gap: 8 }}>
+              <Text style={styles.fieldLabel}>Quel pays ?</Text>
+              <SearchableDropdown
+                value={props.slotValues[slot] ?? ""}
+                onChange={(v) => props.onSlotChange(slot, v)}
+                onFocusChange={(focused) => setEditingKey(focused ? slot : null)}
+                options={COUNTRIES}
+                placeholder="Tape pour chercher un pays"
+              />
+            </View>
+          );
+        }
+        // Élément choisi à liste fermée (slot_options, voir docs/question-templates.toml) :
+        // généralisé le 2026-11-30, jusqu'ici seul <pays> (ci-dessus) existait côté code.
+        const options = template.slot_options?.[slot];
+        if (!options) return null;
+        return (
           <View key={slot} style={{ gap: 8 }}>
-            <Text style={styles.fieldLabel}>Quel pays ?</Text>
-            <SearchableDropdown
-              value={props.slotValues[slot] ?? ""}
-              onChange={(v) => props.onSlotChange(slot, v)}
-              onFocusChange={(focused) => setEditingKey(focused ? slot : null)}
-              options={COUNTRIES}
-              placeholder="Tape pour chercher un pays"
-            />
+            <Text style={styles.fieldLabel}>{SLOT_OPTIONS_LABELS[slot] ?? "Ta réponse"}</Text>
+            <View style={styles.chipsRow}>
+              {options.map((o) => (
+                <Pressable
+                  key={o.label}
+                  onPress={() => props.onSlotChange(slot, o.texte)}
+                  style={[styles.chip, props.slotValues[slot] === o.texte && styles.chipSelected]}
+                >
+                  <Text style={[styles.chipText, props.slotValues[slot] === o.texte && styles.chipTextSelected]}>{o.label}</Text>
+                </Pressable>
+              ))}
+            </View>
           </View>
-        ) : null,
-      )}
+        );
+      })}
 
       {isChoix ? (
         <View style={{ gap: 5 }}>
