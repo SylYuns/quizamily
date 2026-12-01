@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Réglages de la famille – volets</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- Volets ouverts depuis les Réglages de la famille (piste A en fond, assombrie), 2026-12-01.
+     retirer : « Retirer » (un vrai membre, comme « Supprimer mon compte ») ou « Retirer et bloquer » (un intrus : tout effacer).
+     deleguer : choisir le nouvel admin parmi les membres qui ont un compte.
+     confirmer : avertissement et confirmation ; la passation est immédiate, annoncée à toute la famille. -->
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; font-family: Nunito, system-ui, sans-serif; color: #3B1F14">
+  <dc-import name="Reglages" vue="A" ecran="{{ true }}" hint-size="390px,844px"></dc-import>
+  <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 8; background: rgba(59,31,20,0.45)"></div>
+
+  <section role="dialog" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; padding: 10px 18px 26px; border-radius: 30px 30px 0 0; background: #FFF4E8; box-shadow: 0 -10px 30px rgba(59,31,20,0.25)">
+    <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; margin-bottom: 4px; border-radius: 3px; background: #E2CDB4"></span>
+
+    <!-- ===== Retirer un membre ===== -->
+    <sc-if value="{{isRetirer}}" hint-placeholder-val="{{ true }}">
+      <span style="display: flex; align-items: center; gap: 12px">
+        <span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 52px; height: 52px; box-sizing: border-box; border: 3px solid #FFFFFF; border-radius: 26px; background: #F4B6C2; color: #6B1F33; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 22px; box-shadow: 0 2px 0 rgba(138,58,18,0.15)">C</span>
+        <span style="display: flex; flex-direction: column; gap: 1px">
+          <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 24px; line-height: 1.1">Retirer Claire&nbsp;?</span>
+          <span style="font-size: 13px; font-weight: 700; color: #6E4A3A">Arrivée hier, invitée par Bernard</span>
+        </span>
+      </span>
+      <div role="radiogroup" style="display: flex; flex-direction: column; gap: 8px">
+        <sc-for list="{{choixRetrait}}" as="o" hint-placeholder-count="2">
+          <button type="button" role="radio" style="{{o.style}}">
+            <span style="{{o.rond}}"><span style="{{o.point}}"></span></span>
+            <span style="display: flex; flex-direction: column; gap: 3px">
+              <span style="font-size: 16px; font-weight: 800">{{o.titre}}</span>
+              <span style="font-size: 13px; font-weight: 700; line-height: 1.35; color: #6E4A3A">{{o.texte}}</span>
+            </span>
+          </button>
+        </sc-for>
+      </div>
+      <button type="button" style="{{boutonRetrait}}">{{texteRetrait}}</button>
+      <button type="button" style="min-height: 40px; border: none; background: transparent; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">Annuler</button>
+    </sc-if>
+
+    <!-- ===== Déléguer : choisir le membre ===== -->
+    <sc-if value="{{isDeleguer}}" hint-placeholder-val="{{ false }}">
+      <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 24px; line-height: 1.1">Déléguer l’administration</span>
+      <span style="font-size: 14px; font-weight: 700; line-height: 1.35; color: #6E4A3A">Choisis qui gérera la famille à ta place. Il faut avoir un compte pour être admin.</span>
+      <div role="radiogroup" style="display: flex; flex-direction: column; border-radius: 20px; background: #FFFFFF; overflow: hidden">
+        <sc-for list="{{candidats}}" as="c" hint-placeholder-count="4">
+          <button type="button" role="radio" style="{{c.ligne}}">
+            <span style="{{c.rond}}">{{c.initiale}}</span>
+            <span style="flex: 1; font-size: 16px; font-weight: 800">{{c.nom}}</span>
+            <span style="{{c.radio}}"><span style="{{c.point}}"></span></span>
+          </button>
+        </sc-for>
+      </div>
+      <button type="button" style="display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 4px; border: none; border-radius: 26px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #5E260B">Continuer</button>
+      <button type="button" style="min-height: 40px; border: none; background: transparent; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">Annuler</button>
+    </sc-if>
+
+    <!-- ===== Déléguer : avertissement et confirmation ===== -->
+    <sc-if value="{{isConfirmer}}" hint-placeholder-val="{{ false }}">
+      <span style="display: flex; align-items: center; justify-content: center; gap: 0; padding: 6px 0 2px">
+        <span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; box-sizing: border-box; border: 3px solid #FFFFFF; border-radius: 28px; background: #A8C8F0; color: #173A66; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 24px; box-shadow: 0 2px 0 rgba(138,58,18,0.15)">S</span>
+        <span style="display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 0 -4px; z-index: 1; border: 3px solid #FFF4E8; border-radius: 22px; background: #8A3A12; color: #FFD66B">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="M10.7 12.3 20 3M16.5 6.5l3 3M14 9l2 2"></path></svg>
+        </span>
+        <span style="display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; box-sizing: border-box; border: 3px solid #FFFFFF; border-radius: 28px; background: #F7A06A; color: #4A1E06; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 24px; box-shadow: 0 2px 0 rgba(138,58,18,0.15)">O</span>
+      </span>
+      <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 24px; line-height: 1.1; text-align: center">Odette deviendra l’admin</span>
+      <ul style="display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 12px 14px; border-radius: 18px; background: #FFFFFF; list-style: none">
+        <sc-for list="{{consequences}}" as="t" hint-placeholder-count="3">
+          <li style="display: flex; align-items: flex-start; gap: 10px; font-size: 14px; font-weight: 700; line-height: 1.35; color: #5E2A12">
+            <span style="flex-shrink: 0; width: 8px; height: 8px; margin-top: 6px; border-radius: 4px; background: #8A3A12"></span>
+            <span>{{t}}</span>
+          </li>
+        </sc-for>
+      </ul>
+      <button type="button" style="display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 4px; border: none; border-radius: 26px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #5E260B">Oui, Odette devient l’admin</button>
+      <button type="button" style="min-height: 40px; border: none; background: transparent; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">Annuler</button>
+    </sc-if>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"volet":{"editor":"enum","default":"retirer","options":["retirer","deleguer","confirmer"]},"choix":{"editor":"enum","default":"bloquer","options":["retirer","bloquer"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.volet || 'retirer';
+    const bloquer = this.props.choix !== 'retirer';
+    const radio = on => ({
+      rond: 'display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 22px; height: 22px; margin-top: 1px; box-sizing: border-box; border-radius: 11px; border: 2px solid ' + (on ? '#8A3A12' : '#C9AE90'),
+      point: on ? 'width: 10px; height: 10px; border-radius: 5px; background: #8A3A12' : 'display: none',
+    });
+    const carte = (on, rouge) => 'display: flex; align-items: flex-start; gap: 12px; box-sizing: border-box; width: 100%; padding: 12px 14px; border-radius: 18px; text-align: left; font-family: Nunito, sans-serif; color: #3B1F14; cursor: pointer; ' + (on ? 'border: 2px solid ' + (rouge ? '#C8423A' : '#8A3A12') + '; background: #FFFFFF; box-shadow: 0 3px 0 rgba(138,58,18,0.18)' : 'border: 2px solid #EAD7C0; background: transparent');
+    const choixRetrait = [
+      { titre: 'Retirer', texte: 'Elle quitte la famille et pourra revenir avec un nouveau lien. Les souvenirs qu’elle a écrits restent, signés «\u00a0Ancien membre\u00a0». Ses réponses, commentaires et réactions sont effacés.', on: !bloquer },
+      { titre: 'Retirer et bloquer', texte: 'Pour quelqu’un qui n’est pas de la famille. Tout ce qu’elle a fait est effacé, elle ne pourra plus revenir, et le lien d’invitation est remplacé.', on: bloquer, rouge: true },
+    ].map(o => ({ ...o, style: carte(o.on, o.rouge), ...radio(o.on) }));
+
+    const rond = (bg, fg) => 'display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; box-sizing: border-box; border: 3px solid #FFFFFF; border-radius: 20px; background: ' + bg + '; color: ' + fg + '; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 17px; box-shadow: 0 2px 0 rgba(138,58,18,0.15)';
+    const candidats = [
+      ['Bernard', '#9FD3C7', '#134A40'], ['Odette', '#F7A06A', '#4A1E06', true], ['Lucien', '#B9A3E3', '#2E1A5C'], ['Claire', '#F4B6C2', '#6B1F33'],
+    ].map(([nom, bg, fg, on], i) => ({
+      nom, initiale: nom[0], rond: rond(bg, fg),
+      ligne: 'display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; min-height: 58px; padding: 8px 14px; border: none; text-align: left; font-family: Nunito, sans-serif; color: #3B1F14; cursor: pointer; ' + (i ? 'border-top: 2px solid #F1E4D2; ' : '') + (on ? 'background: #FFE9C9' : 'background: transparent'),
+      radio: radio(!!on).rond, point: radio(!!on).point,
+    }));
+
+    return {
+      isRetirer: v === 'retirer', isDeleguer: v === 'deleguer', isConfirmer: v === 'confirmer',
+      choixRetrait, candidats,
+      texteRetrait: bloquer ? 'Retirer et bloquer Claire' : 'Retirer Claire',
+      boutonRetrait: 'display: flex; align-items: center; justify-content: center; min-height: 52px; margin-top: 4px; border: none; border-radius: 26px; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; ' + (bloquer ? 'background: #C8423A; box-shadow: 0 5px 0 #8E2A24' : 'background: #8A3A12; box-shadow: 0 5px 0 #5E260B'),
+      consequences: [
+        'Elle gérera l’emblème, les invitations et les membres.',
+        'Tu deviendras un membre comme les autres\u00a0: tu ne pourras plus changer les réglages, sauf si elle te rend le rôle.',
+        'Toute la famille sera prévenue.',
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

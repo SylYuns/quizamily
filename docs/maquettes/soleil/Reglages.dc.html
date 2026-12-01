@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Réglages de la famille</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- Réglages de la famille (étape 6 undecies, maquetté le 2026-12-01). Réservé à l'admin, ouvert depuis le menu de la famille.
+     vue A : une seule page en sections (tout visible en défilant).
+     vue B : une page de rubriques ; « membres » et « inviter » sont ses sous-pages.
+     La question d'entrée est mise de côté (2026-12-01) : pas de section pour elle. -->
+<div style="{{cadre}}">
+
+  <header style="display: flex; align-items: center; gap: 4px; padding: 16px 16px 6px 8px">
+    <button type="button" aria-label="Retour" style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; border: none; border-radius: 22px; background: transparent; color: #3B1F14; cursor: pointer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </button>
+    <h1 style="flex: 1; min-width: 0; margin: 0; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 25px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{titre}}</h1>
+  </header>
+
+  <main style="display: flex; flex-direction: column; gap: 16px; padding: 6px 16px 28px">
+
+    <!-- ===== Piste A : carte d'identité de la famille ===== -->
+    <sc-if value="{{isA}}" hint-placeholder-val="{{ true }}">
+      <section style="display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 30px; background: #FFF4E8; box-shadow: 0 7px 0 rgba(138,58,18,0.22)">
+        <span style="position: relative; display: flex; flex-shrink: 0; padding: 4px; border-radius: 50%; background: #FFFFFF">
+          <dc-import name="Logo" animal="vache" taille="{{ 64 }}" hint-size="64px,64px"></dc-import>
+          <span style="position: absolute; left: 50%; bottom: -10px; transform: translateX(-50%); padding: 0 7px; border-radius: 9px; border: 2px solid #FFFFFF; background: #3B1F14; color: #FFFFFF; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 13px; line-height: 18px; letter-spacing: 0.04em">CH</span>
+        </span>
+        <span style="display: flex; flex-direction: column; gap: 3px; min-width: 0">
+          <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 23px; line-height: 1.1">Famille Chardaire</span>
+          <span style="font-size: 13px; font-weight: 700; color: #6E4A3A">5 membres, 9 personnes dans l’arbre</span>
+          <a href="#" style="font-size: 14px; font-weight: 800; color: #8A3A12">Personnaliser l’emblème</a>
+        </span>
+      </section>
+    </sc-if>
+
+    <!-- ===== Piste B : en-tête centré ===== -->
+    <sc-if value="{{isB}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 8px 0 4px; text-align: center">
+        <span style="position: relative; display: flex; padding: 5px; border-radius: 50%; background: #FFFFFF; box-shadow: 0 5px 0 rgba(138,58,18,0.22)">
+          <dc-import name="Logo" animal="vache" taille="{{ 88 }}" hint-size="88px,88px"></dc-import>
+          <span style="position: absolute; left: 50%; bottom: -13px; transform: translateX(-50%); padding: 0 8px; border-radius: 10px; border: 2px solid #FFFFFF; background: #3B1F14; color: #FFFFFF; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 15px; line-height: 20px; letter-spacing: 0.04em">CH</span>
+        </span>
+        <span style="margin-top: 10px; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 26px; line-height: 1.1">Famille Chardaire</span>
+        <span style="display: flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 14px; background: rgba(255,244,232,0.6); font-size: 13px; font-weight: 800; color: #5E2A12">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A3A12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="M10.7 12.3 20 3M16.5 6.5l3 3M14 9l2 2"></path></svg>
+          Tu es l’admin de la famille
+        </span>
+      </div>
+
+      <nav style="display: flex; flex-direction: column; border-radius: 28px; background: #FFF4E8; overflow: hidden; box-shadow: 0 7px 0 rgba(138,58,18,0.22)">
+        <sc-for list="{{rubriques}}" as="r" hint-placeholder-count="4">
+          <a href="#" style="{{r.style}}">
+            <span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 21px; background: #FFE1C2; color: #8A3A12">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.icone}}"></path></svg>
+            </span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+              <span style="font-size: 17px; font-weight: 800">{{r.titre}}</span>
+              <span style="font-size: 13px; font-weight: 700; line-height: 1.3; color: #6E4A3A">{{r.texte}}</span>
+            </span>
+            <sc-if value="{{r.badge}}" hint-placeholder-val="{{ false }}">
+              <span style="flex-shrink: 0; padding: 0 8px; height: 22px; border-radius: 11px; background: #C8423A; color: #FFFFFF; font-size: 12px; font-weight: 800; line-height: 22px">{{r.badge}}</span>
+            </sc-if>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A3A12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 6l6 6-6 6"></path></svg>
+          </a>
+        </sc-for>
+      </nav>
+    </sc-if>
+
+    <!-- ===== Invitations : « Qui peut inviter&nbsp;? » et le lien (48 h) ===== -->
+    <sc-if value="{{showInviter}}" hint-placeholder-val="{{ true }}">
+      <section style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 30px; background: #FFF4E8; box-shadow: 0 7px 0 rgba(138,58,18,0.22)">
+        <sc-if value="{{isA}}" hint-placeholder-val="{{ true }}">
+          <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 22px">Invitations</span>
+        </sc-if>
+        <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #6E4A3A">Qui peut inviter&nbsp;?</span>
+        <div role="radiogroup" style="display: flex; flex-direction: column; gap: 8px">
+          <sc-for list="{{quiInvite}}" as="o" hint-placeholder-count="2">
+            <button type="button" role="radio" style="{{o.style}}">
+              <span style="{{o.rond}}"><span style="{{o.point}}"></span></span>
+              <span style="display: flex; flex-direction: column; gap: 1px">
+                <span style="font-size: 16px; font-weight: 800">{{o.titre}}</span>
+                <span style="font-size: 13px; font-weight: 700; color: #6E4A3A">{{o.texte}}</span>
+              </span>
+            </button>
+          </sc-for>
+        </div>
+
+        <span style="height: 2px; margin: 4px 0; background: #F1E4D2"></span>
+        <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #6E4A3A">Lien d’invitation</span>
+
+        <sc-if value="{{lienActif}}" hint-placeholder-val="{{ true }}">
+          <span style="display: flex; align-items: center; box-sizing: border-box; height: 48px; padding: 0 14px; border: 2px dashed #D9BFA0; border-radius: 14px; background: #FFFFFF; font-size: 15px; font-weight: 800; color: #6E4A3A">quizamily.app/j/4F7K2Q</span>
+          <span style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: #5E2A12">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A3A12" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+            Valable encore 31&nbsp;h, jusqu’à jeudi 18&nbsp;h
+          </span>
+          <span style="display: flex; gap: 10px">
+            <button type="button" style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border: none; border-radius: 25px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #5E260B">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"></path></svg>
+              Partager
+            </button>
+            <button type="button" style="min-height: 50px; padding: 0 20px; border: 2px solid #8A3A12; border-radius: 25px; background: transparent; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer">Copier</button>
+          </span>
+          <button type="button" style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 4px 2px; border: none; background: transparent; text-align: left; font-family: Nunito, sans-serif; cursor: pointer">
+            <span style="display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; color: #8A3A12">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg>
+              Générer un nouveau lien
+            </span>
+            <span style="padding-left: 22px; font-size: 13px; font-weight: 700; color: #6E4A3A">L’ancien lien ne marchera plus.</span>
+          </button>
+        </sc-if>
+
+        <sc-if value="{{lienExpire}}" hint-placeholder-val="{{ false }}">
+          <span style="display: flex; align-items: center; box-sizing: border-box; height: 48px; padding: 0 14px; border: 2px dashed #E2CDB4; border-radius: 14px; background: rgba(255,255,255,0.5); font-size: 15px; font-weight: 800; color: #B49C88; text-decoration: line-through">quizamily.app/j/4F7K2Q</span>
+          <span style="display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 14px; background: #FDE3D3; color: #A33A2A; font-size: 14px; font-weight: 700; line-height: 1.35">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+            <span><b style="font-weight: 800">Ce lien a expiré.</b> Un lien ne dure que 48&nbsp;h, pour qu’un lien oublié dans une conversation ne serve pas à n’importe qui.</span>
+          </span>
+          <button type="button" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; border: none; border-radius: 26px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #5E260B">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"></path></svg>
+            Générer un nouveau lien
+          </button>
+        </sc-if>
+      </section>
+    </sc-if>
+
+    <!-- ===== Membres : ceux qui ont un compte ; retirer depuis ici ===== -->
+    <sc-if value="{{showMembres}}" hint-placeholder-val="{{ true }}">
+      <section style="display: flex; flex-direction: column; gap: 4px; padding: 18px 18px 10px; border-radius: 30px; background: #FFF4E8; box-shadow: 0 7px 0 rgba(138,58,18,0.22)">
+        <sc-if value="{{isA}}" hint-placeholder-val="{{ true }}">
+          <span style="display: flex; align-items: center; gap: 8px">
+            <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 22px">Membres</span>
+            <span style="padding: 0 9px; height: 24px; border-radius: 12px; background: #FFE1C2; color: #8A3A12; font-size: 13px; font-weight: 800; line-height: 24px">5</span>
+          </span>
+        </sc-if>
+        <span style="margin-bottom: 6px; font-size: 13px; font-weight: 700; line-height: 1.35; color: #6E4A3A">Ceux qui ont un compte. Les profils sans compte (Mamie Marie, Papi Jean…) se gèrent dans l’arbre.</span>
+        <sc-for list="{{membres}}" as="m" hint-placeholder-count="5">
+          <div style="{{m.ligne}}">
+            <span style="{{m.rond}}">{{m.initiale}}</span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0">
+              <span style="font-size: 16px; font-weight: 800">{{m.nom}}</span>
+              <span style="font-size: 13px; font-weight: 700; line-height: 1.3; color: #6E4A3A">{{m.texte}}</span>
+            </span>
+            <sc-if value="{{m.admin}}" hint-placeholder-val="{{ false }}">
+              <span style="display: flex; align-items: center; gap: 5px; flex-shrink: 0; padding: 0 10px; height: 28px; border-radius: 14px; background: #8A3A12; color: #FFD66B; font-size: 13px; font-weight: 800">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="M10.7 12.3 20 3M16.5 6.5l3 3M14 9l2 2"></path></svg>
+                Admin
+              </span>
+            </sc-if>
+            <sc-if value="{{m.retirer}}" hint-placeholder-val="{{ true }}">
+              <button type="button" style="flex-shrink: 0; height: 36px; padding: 0 13px; border: 2px solid #D9BFA0; border-radius: 18px; background: #FFFFFF; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 14px; font-weight: 800; cursor: pointer">Retirer</button>
+            </sc-if>
+          </div>
+        </sc-for>
+      </section>
+    </sc-if>
+
+    <!-- ===== Administration (piste A) ===== -->
+    <sc-if value="{{isA}}" hint-placeholder-val="{{ true }}">
+      <section style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border-radius: 30px; background: #FFF4E8; box-shadow: 0 7px 0 rgba(138,58,18,0.22)">
+        <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 22px">Administration</span>
+        <span style="display: flex; align-items: center; gap: 12px">
+          <span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 21px; background: #8A3A12; color: #FFD66B">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="M10.7 12.3 20 3M16.5 6.5l3 3M14 9l2 2"></path></svg>
+          </span>
+          <span style="display: flex; flex-direction: column; gap: 1px">
+            <span style="font-size: 16px; font-weight: 800">Tu es l’admin de la famille</span>
+            <span style="font-size: 13px; font-weight: 700; color: #6E4A3A">Tu gères l’emblème, les invitations et les membres.</span>
+          </span>
+        </span>
+        <button type="button" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border: 2px solid #8A3A12; border-radius: 25px; background: transparent; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"></path></svg>
+          Déléguer l’administration
+        </button>
+        <span style="font-size: 13px; font-weight: 700; line-height: 1.35; color: #6E4A3A">Si tu n’ouvres pas l’appli pendant 40 jours, un membre de la famille pourra reprendre l’administration.</span>
+      </section>
+    </sc-if>
+
+    <!-- ===== Supprimer la famille (A et B) ===== -->
+    <sc-if value="{{showSupprimer}}" hint-placeholder-val="{{ true }}">
+      <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 4px">
+        <button type="button" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border: 2px solid rgba(200,66,58,0.45); border-radius: 25px; background: rgba(255,244,232,0.55); color: #A33A2A; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg>
+          Supprimer la famille
+        </button>
+        <span style="padding: 0 8px; font-size: 13px; font-weight: 700; line-height: 1.35; text-align: center; color: #5E2A12">Efface l’arbre, les souvenirs et les réponses de tout le monde. Tu pourras d’abord télécharger les souvenirs.</span>
+      </div>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"vue":{"editor":"enum","default":"A","options":["A","B","membres","inviter"]},"invitation":{"editor":"enum","default":"admin","options":["admin","tous"]},"lien":{"editor":"enum","default":"actif","options":["actif","expire"]},"ecran":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const vue = this.props.vue || 'A';
+    const ecran = this.props.ecran === true || this.props.ecran === 'true';
+    const isA = vue === 'A', isB = vue === 'B';
+    const cadre = 'position: relative; width: 390px; ' + (ecran ? 'height: 844px; overflow: hidden; ' : 'min-height: 844px; ') + 'box-sizing: border-box; background: linear-gradient(180deg, #FFC98A 0%, #FFA36B 42%, #F48A86 100%); font-family: Nunito, system-ui, sans-serif; color: #3B1F14; display: flex; flex-direction: column';
+
+    const tous = this.props.invitation === 'tous';
+    const quiInvite = [
+      { titre: 'Seulement moi', texte: 'Les autres membres te demandent le lien.', on: !tous },
+      { titre: 'Tous les membres', texte: 'Chacun peut partager le lien.', on: tous },
+    ].map(o => ({ ...o,
+      style: 'display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; padding: 11px 14px; border-radius: 18px; text-align: left; font-family: Nunito, sans-serif; color: #3B1F14; cursor: pointer; ' + (o.on ? 'border: 2px solid #8A3A12; background: #FFFFFF; box-shadow: 0 3px 0 rgba(138,58,18,0.18)' : 'border: 2px solid #EAD7C0; background: transparent'),
+      rond: 'display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 22px; height: 22px; box-sizing: border-box; border-radius: 11px; border: 2px solid ' + (o.on ? '#8A3A12' : '#C9AE90'),
+      point: o.on ? 'width: 10px; height: 10px; border-radius: 5px; background: #8A3A12' : 'display: none',
+    }));
+
+    const rond = (bg, fg, size) => 'display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: ' + size + 'px; height: ' + size + 'px; box-sizing: border-box; border: 3px solid #FFFFFF; border-radius: 50%; background: ' + bg + '; color: ' + fg + '; font-family: Fredoka, sans-serif; font-weight: 600; font-size: ' + Math.round(size * 0.42) + 'px; box-shadow: 0 2px 0 rgba(138,58,18,0.15)';
+    const membres = [
+      { nom: 'Sylvain (toi)', texte: 'A créé la famille', bg: '#A8C8F0', fg: '#173A66', admin: true },
+      { nom: 'Bernard', texte: 'Membre depuis septembre', bg: '#9FD3C7', fg: '#134A40' },
+      { nom: 'Odette', texte: 'Membre depuis septembre', bg: '#F7A06A', fg: '#4A1E06' },
+      { nom: 'Lucien', texte: 'Membre depuis octobre', bg: '#B9A3E3', fg: '#2E1A5C' },
+      { nom: 'Claire', texte: 'Arrivée hier, invitée par Bernard', bg: '#F4B6C2', fg: '#6B1F33', nouveau: true },
+    ].map((m, i) => ({ ...m,
+      initiale: m.nom[0], retirer: !m.admin,
+      rond: rond(m.bg, m.fg, 44),
+      ligne: 'display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px ' + (m.nouveau ? '10px' : '0') + '; ' + (i ? 'border-top: 2px solid #F1E4D2; ' : '') + (m.nouveau ? 'margin: 0 -10px; border-radius: 18px; border-top-color: transparent; background: #FFE9C9' : ''),
+    }));
+
+    const rubriques = [
+      { titre: 'Emblème et nom', texte: 'Vache bleue, lettres CH', icone: 'M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z' },
+      { titre: 'Invitations', texte: tous ? 'Tous les membres · lien valable encore 31\u00a0h' : 'Seulement moi · lien valable encore 31\u00a0h', icone: 'M15 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1M8.5 3.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM19 8v6M22 11h-6' },
+      { titre: 'Membres', texte: '5 membres · Claire est arrivée hier', icone: 'M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M10 3.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM21 20v-1a4 4 0 0 0-3-3.9M16 3.6a3.5 3.5 0 0 1 0 6.8', badge: '1 nouvelle' },
+      { titre: 'Administration', texte: 'C’est toi · déléguer à quelqu’un d’autre', icone: 'M7.5 11a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9zM10.7 12.3 20 3M16.5 6.5l3 3M14 9l2 2' },
+    ].map((r, i) => ({ ...r, badge: r.badge || '',
+      style: 'display: flex; align-items: center; gap: 12px; min-height: 72px; box-sizing: border-box; padding: 12px 16px; color: #3B1F14; text-decoration: none; ' + (i ? 'border-top: 2px solid #F1E4D2' : ''),
+    }));
+
+    return {
+      cadre, isA, isB,
+      titre: vue === 'membres' ? 'Membres' : vue === 'inviter' ? 'Invitations' : 'Réglages de la famille',
+      showInviter: isA || vue === 'inviter',
+      showMembres: isA || vue === 'membres',
+      showSupprimer: isA || isB,
+      lienActif: this.props.lien !== 'expire', lienExpire: this.props.lien === 'expire',
+      quiInvite, membres, rubriques,
+    };
+  }
+}
+</script>
+</body>
+</html>

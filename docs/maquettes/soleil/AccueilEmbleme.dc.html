@@ -24,7 +24,7 @@ a{color:#8A3A12}a:hover{color:#5E260B}
   </header>
 
   <main style="display: flex; flex-direction: column; gap: 14px; padding: 8px 16px 16px">
-    <p style="margin: 0; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 22px; color: #5E2A12">Bonjour Sylvain</p>
+    <p style="margin: 0; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 22px; color: #5E2A12">{{bonjour}}</p>
 
     <sc-if value="{{isQuestion}}" hint-placeholder-val="{{ true }}">
       <button type="button" style="position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; box-sizing: border-box; padding: 24px 22px; border: none; border-radius: 32px; background: #8A3A12; color: #FFFFFF; text-align: left; cursor: pointer; overflow: hidden; box-shadow: 0 7px 0 #5E260B">
@@ -67,6 +67,33 @@ a{color:#8A3A12}a:hover{color:#5E260B}
         </span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A3A12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 6l6 6-6 6"></path></svg>
       </button>
+    </sc-if>
+
+
+    <!-- Annonces à toute la famille (2026-12-01), sur le modèle de « Ça discute ! » : une carte par événement, masquable (croix), sinon elle s'efface au bout de 7 jours.
+         Arrivée : « Claire a rejoint la famille, invitée par Bernard » → sa fiche dans l'arbre. Une arrivée bizarre se remarque vite : c'est la protection contre un lien qui a fuité.
+         Changement d'admin : délégation (« Sylvain lui a passé le rôle ») ou reprise (« Sylvain n'était pas passé depuis 40 jours »). -->
+    <sc-if value="{{arriveeOn}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 60px; padding: 8px 6px 8px 10px; border: 2px solid #FFFFFF; border-radius: 24px; background: #FFF4E8; box-shadow: 0 4px 0 rgba(138,58,18,0.18)">
+        <span style="position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid #FFFFFF; border-radius: 20px; background: #F4B6C2; color: #6B1F33; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px">C
+          <span style="position: absolute; right: -6px; bottom: -5px; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; box-sizing: border-box; border: 2px solid #FFF4E8; border-radius: 10px; background: #3F8F5A; color: #FFFFFF"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
+        </span>
+        <a href="#" style="flex: 1; display: flex; flex-direction: column; min-width: 0; color: #3B1F14; text-decoration: none">
+          <span style="font-size: 16px; font-weight: 800">Claire a rejoint la famille</span>
+          <span style="font-size: 13px; font-weight: 700; color: #6E4A3A">Invitée par Bernard, hier</span>
+        </a>
+        <button type="button" aria-label="Masquer" style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border: none; border-radius: 18px; background: transparent; color: #8A3A12; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+    </sc-if>
+    <sc-if value="{{passationOn}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 60px; padding: 8px 6px 8px 10px; border: 2px solid #FFFFFF; border-radius: 24px; background: #FFF4E8; box-shadow: 0 4px 0 rgba(138,58,18,0.18)">
+        <span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 20px; background: #8A3A12; color: #FFD66B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="M10.7 12.3 20 3M16.5 6.5l3 3M14 9l2 2"></path></svg></span>
+        <span style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+          <span style="font-size: 16px; font-weight: 800">{{passationTitre}}</span>
+          <span style="font-size: 13px; font-weight: 700; color: #6E4A3A">{{passationTexte}}</span>
+        </span>
+        <button type="button" aria-label="Masquer" style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border: none; border-radius: 18px; background: transparent; color: #8A3A12; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
     </sc-if>
 
     <section style="position: relative; display: flex; align-items: center; gap: 18px; box-sizing: border-box; padding: 16px 18px; border-radius: 32px; background: #FFD9DC; box-shadow: 0 7px 0 rgba(138,58,18,0.22)">
@@ -136,13 +163,36 @@ a{color:#8A3A12}a:hover{color:#5E260B}
         <dc-import name="Logo" animal="vache" taille="{{ 56 }}" hint-size="56px,56px"></dc-import>
         <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
           <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 21px">Famille Chardaire</span>
-          <a href="#" style="font-size: 13px; font-weight: 800; color: #8A3A12">Personnaliser l’emblème</a>
+          <sc-if value="{{isAdmin}}" hint-placeholder-val="{{ true }}">
+            <!-- 2026-12-01 : l'admin trouve ici les Réglages de la famille (emblème, invitations, membres, administration) ; « Personnaliser l'emblème » y est rangé. -->
+            <a href="#" style="display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 800; color: #8A3A12"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>Réglages de la famille</a>
+          </sc-if>
+          <sc-if value="{{isMembre}}" hint-placeholder-val="{{ false }}">
+            <span style="font-size: 13px; font-weight: 700; color: #6E4A3A">Admin : Sylvain</span>
+          </sc-if>
         </span>
       </div>
-      <button type="button" style="display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0 12px 10px; padding: 0 14px; border: none; border-radius: 16px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #5E260B">
+<sc-if value="{{peutInviter}}" hint-placeholder-val="{{ true }}">
+            <button type="button" style="display: flex; align-items: center; gap: 10px; min-height: 48px; margin: 0 12px 10px; padding: 0 14px; border: none; border-radius: 16px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #5E260B">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"></path><circle cx="8.5" cy="7" r="3.5"></circle><path d="M19 8v6M22 11h-6"></path></svg>
         Inviter dans la famille
       </button>
+      </sc-if>
+      <sc-if value="{{inviteBloque}}" hint-placeholder-val="{{ false }}">
+        <!-- « Qui peut inviter ? » = « Seulement moi » (réglage par défaut) : les autres membres voient l'info à la place du bouton. -->
+        <div style="display: flex; align-items: flex-start; gap: 10px; margin: 0 12px 10px; padding: 11px 14px; border-radius: 16px; background: #FFE9C9; color: #5E2A12; font-size: 14px; font-weight: 700; line-height: 1.35">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A3A12" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M15 19v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"></path><circle cx="8.5" cy="7" r="3.5"></circle><path d="M19 8v6M22 11h-6"></path></svg>
+          <span>Seul Sylvain peut inviter de nouveaux membres. Demande-lui le lien.</span>
+        </div>
+      </sc-if>
+      <sc-if value="{{reclamerOn}}" hint-placeholder-val="{{ false }}">
+        <!-- « Réclamer l'administration » (2026-12-01) : visible seulement si l'admin n'a pas ouvert l'appli depuis 40 jours,
+             et seulement pour les membres arrivés avant sa dernière visite (ouvert à tous si aucun ne l'était). -->
+        <div style="display: flex; flex-direction: column; gap: 10px; margin: 0 12px 12px; padding: 12px 14px; border-radius: 18px; background: #FDE3D3">
+          <span style="font-size: 14px; font-weight: 700; line-height: 1.35; color: #5E2A12">Sylvain n’a pas ouvert l’appli depuis 42 jours. Tu peux reprendre l’administration de la famille.</span>
+          <button type="button" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border: none; border-radius: 16px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #5E260B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="M10.7 12.3 20 3M16.5 6.5l3 3M14 9l2 2"></path></svg>Réclamer l’administration</button>
+        </div>
+      </sc-if>
       <span style="padding: 8px 16px 4px; border-top: 2px solid #F1E4D2; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #6E4A3A">Mes familles</span>
       <button type="button" style="display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 16px; border: none; background: #FFE1C2; text-align: left; font-family: Nunito, sans-serif; font-size: 15px; font-weight: 800; color: #3B1F14; cursor: pointer">
         <dc-import name="Logo" animal="vache" taille="{{ 34 }}" hint-size="34px,34px"></dc-import>
@@ -165,13 +215,27 @@ a{color:#8A3A12}a:hover{color:#5E260B}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"etat":{"editor":"enum","default":"question","options":["question","repondu"]},"menu":{"editor":"boolean","default":false},"discussion":{"editor":"enum","default":"","options":["","une","plusieurs"]},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"etat":{"editor":"enum","default":"question","options":["question","repondu"]},"menu":{"editor":"boolean","default":false},"discussion":{"editor":"enum","default":"","options":["","une","plusieurs"]},"role":{"editor":"enum","default":"admin","options":["admin","membre"]},"invitation":{"editor":"enum","default":"admin","options":["admin","tous"]},"reclamer":{"editor":"boolean","default":false},"arrivee":{"editor":"boolean","default":false},"passation":{"editor":"enum","default":"","options":["","delegation","reprise"]},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     const etat = this.props.etat ?? 'question';
     const raw = this.props.discussion;
     const d = raw === true || raw === 'true' || raw === 'une' ? 'une' : raw === 'plusieurs' ? 'plusieurs' : '';
-    return { isQuestion: etat === 'question', isWaiting: etat === 'repondu', menuOpen: this.props.menu === true || this.props.menu === 'true', discussion: !!d, discussionCount: d === 'plusieurs' ? '5' : '3', discussionText: d === 'plusieurs' ? '5 nouveaux commentaires sur 2 réponses' : '3 nouveaux commentaires' };
+    const b = v => v === true || v === 'true';
+    const membre = this.props.role === 'membre';
+    const pa = this.props.passation || '';
+    const extra = {
+      bonjour: membre ? 'Bonjour Bernard' : 'Bonjour Sylvain',
+      isAdmin: !membre, isMembre: membre,
+      peutInviter: !membre || this.props.invitation === 'tous',
+      inviteBloque: membre && this.props.invitation !== 'tous',
+      reclamerOn: membre && b(this.props.reclamer),
+      arriveeOn: b(this.props.arrivee),
+      passationOn: !!pa,
+      passationTitre: pa === 'reprise' ? 'Lucien est maintenant l’admin' : 'Odette est maintenant l’admin',
+      passationTexte: pa === 'reprise' ? 'Sylvain n’avait pas ouvert l’appli depuis 40 jours' : 'Sylvain lui a passé le rôle',
+    };
+    return { ...extra, isQuestion: etat === 'question', isWaiting: etat === 'repondu', menuOpen: this.props.menu === true || this.props.menu === 'true', discussion: !!d, discussionCount: d === 'plusieurs' ? '5' : '3', discussionText: d === 'plusieurs' ? '5 nouveaux commentaires sur 2 réponses' : '3 nouveaux commentaires' };
   }
 }
 </script>

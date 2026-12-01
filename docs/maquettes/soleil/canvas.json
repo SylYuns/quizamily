@@ -477,6 +477,90 @@
       "x": 2980,
       "y": 19800,
       "title": "Rattrapage · 5. réponse libre : juste les deux réponses"
+    },
+    "ReglagesA.dc.html": {
+      "h": 1640,
+      "w": 390,
+      "x": 1100,
+      "y": 22400,
+      "title": "Réglages · A « Une seule page » : tout en sections (page entière)"
+    },
+    "ReglagesB.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 1570,
+      "y": 22400,
+      "title": "Réglages · B « Rubriques » : une ligne par sujet"
+    },
+    "ReglagesBMembres.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 2040,
+      "y": 22400,
+      "title": "Réglages · B : sous-page Membres"
+    },
+    "ReglagesBInviter.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 2510,
+      "y": 22400,
+      "title": "Réglages · B : sous-page Invitations, lien expiré"
+    },
+    "ReglagesRetirer.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 2980,
+      "y": 22400,
+      "title": "Retirer un membre : « Retirer » ou « Retirer et bloquer »"
+    },
+    "ReglagesDeleguer.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 3450,
+      "y": 22400,
+      "title": "Déléguer · 1. choisir le nouvel admin"
+    },
+    "ReglagesDeleguerConfirmer.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 3920,
+      "y": 22400,
+      "title": "Déléguer · 2. avertissement et confirmation"
+    },
+    "AccueilInviter.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 1100,
+      "y": 24440,
+      "title": "Inviter : le lien, valable 48 h"
+    },
+    "AccueilMenuMembre.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 1570,
+      "y": 24440,
+      "title": "Menu vu par un membre : invitation réservée à l’admin, « Réclamer l’administration »"
+    },
+    "AccueilReclamer.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 2040,
+      "y": 24440,
+      "title": "Réclamer l’administration : confirmation"
+    },
+    "AccueilAnnonces.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 2510,
+      "y": 24440,
+      "title": "Accueil · annonces : arrivée d’un membre, nouvel admin"
+    },
+    "AccueilAnnonceReprise.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 2980,
+      "y": 24440,
+      "title": "Accueil · annonce : administration reprise"
     }
   },
   "createdOnFiles": {
@@ -595,6 +679,20 @@
       "text": "B · Arriver en cours de route : rattraper les questions passées",
       "x": 1100,
       "y": 19500
+    },
+    "titreReglages": {
+      "kind": "title1",
+      "maxW": 3210,
+      "text": "B · Réglages de la famille (admin) : 2 pistes, retirer, déléguer",
+      "x": 1100,
+      "y": 22100
+    },
+    "titreArriveeMembres": {
+      "kind": "title1",
+      "maxW": 2270,
+      "text": "B · Arrivée des membres et changement d’admin (accueil)",
+      "x": 1100,
+      "y": 24140
     }
   },
   "order": [
@@ -665,7 +763,19 @@
     "HistoriqueRattrapage.dc.html",
     "ArbreRattrapage.dc.html",
     "RevelationRattrapage.dc.html",
-    "RevelationRattrapageLibre.dc.html"
+    "RevelationRattrapageLibre.dc.html",
+    "ReglagesA.dc.html",
+    "ReglagesB.dc.html",
+    "ReglagesBMembres.dc.html",
+    "ReglagesBInviter.dc.html",
+    "ReglagesRetirer.dc.html",
+    "ReglagesDeleguer.dc.html",
+    "ReglagesDeleguerConfirmer.dc.html",
+    "AccueilInviter.dc.html",
+    "AccueilMenuMembre.dc.html",
+    "AccueilReclamer.dc.html",
+    "AccueilAnnonces.dc.html",
+    "AccueilAnnonceReprise.dc.html"
   ],
   "pages": [],
   "title": "Quizamily – Pistes chaleureuses"
