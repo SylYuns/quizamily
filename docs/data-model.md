@@ -6,6 +6,9 @@ families
   emblem_symbol           -- fait le 2026-11-26 (décidé le 2026-11-24) : symbole dessiné ('vache', 'lezard', 'chien', liste fermée côté appli)
   emblem_color            -- fait le 2026-11-26 : une des 8 couleurs ('bleu', 'rouge', 'jaune', 'vert', 'orange', 'rose', 'violet', 'brun')
   emblem_letters          -- fait le 2026-11-26 : 2 lettres en majuscules, par défaut les 2 premières du nom
+  admin_user_id           -- À AJOUTER (2026-12-01) : l'admin actuel (un seul), au départ = created_by ;
+                          -- change par « Déléguer » ou « Réclamer l'administration » (fonctions security definer) ;
+                          -- created_by reste le créateur historique, les droits passent par admin_user_id
   invite_policy           -- À AJOUTER (2026-11-26) : 'admin_only' (par défaut) | 'all_members' — qui peut créer/partager le lien
   entry_question          -- À AJOUTER : question d'entrée (null = désactivée, par défaut)
   entry_answer            -- À AJOUTER : sa réponse (comparée après normalisation, comme les réponses libres) ;
@@ -16,6 +19,15 @@ family_bans                -- À AJOUTER (2026-11-26) : comptes bloqués par l'a
   family_id, user_id, banned_by, created_at
   primary key (family_id, user_id)
                           -- join_family / claim_person_with_invite refusent un compte bloqué
+
+-- Dernière visite (À AJOUTER, 2026-12-01) : persons.last_seen_at (ligne 'player' de la famille), mis à jour
+-- quand le compte ouvre l'appli sur cette famille (au plus une fois par heure, pour limiter les écritures).
+-- Sert à « Réclamer l'administration » : possible si l'admin n'est pas passé depuis 40 jours, et seulement
+-- pour les membres dont persons.joined_at < last_seen_at de l'admin (ouvert à tous si aucun ne l'est).
+
+admin_change_events        -- À AJOUTER (2026-12-01) : family_id, from_user_id, to_user_id, kind ('delegation' | 'reclamation'),
+                          -- created_at ; pour la carte d'accueil « Claire est maintenant l'admin » (vue par chacun :
+                          -- même mécanisme de lecture que « Ça discute ! »)
 
 member_joined_events       -- À AJOUTER (ou dérivé de persons.joined_at + invites.created_by) : pour l'alerte
                           -- « Claire a rejoint la famille, invitée par Bernard » à toute la famille
