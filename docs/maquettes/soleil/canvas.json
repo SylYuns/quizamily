@@ -617,6 +617,34 @@
       "x": 4390,
       "y": 25984,
       "title": "Reconnexion pendant les 7 jours · « Restaurer mon compte »"
+    },
+    "Confidentialite.dc.html": {
+      "h": 1190,
+      "w": 390,
+      "x": 1100,
+      "y": 27284,
+      "title": "Confidentialité · page en mots simples (page entière)"
+    },
+    "SignalerSouvenir.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 1570,
+      "y": 27284,
+      "title": "Signaler un souvenir · volet (anonyme pour l’admin)"
+    },
+    "AccueilSignalement.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 2040,
+      "y": 27284,
+      "title": "Accueil de l’admin · « Un souvenir a été signalé »"
+    },
+    "SouvenirSignale.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 2510,
+      "y": 27284,
+      "title": "Souvenir signalé · l’admin décide"
     }
   },
   "createdOnFiles": {
@@ -756,6 +784,13 @@
       "text": "B · Mon compte : quitter l’appli et effacer ses données",
       "x": 1100,
       "y": 25684
+    },
+    "titreConfiance": {
+      "kind": "title1",
+      "maxW": 3210,
+      "text": "B · Confiance : page Confidentialité, signaler un souvenir",
+      "x": 1100,
+      "y": 26984
     }
   },
   "order": [
@@ -846,7 +881,11 @@
     "SupprimerConfirmer.dc.html",
     "CompteSupprime.dc.html",
     "QuitterFamille.dc.html",
-    "SuppressionPrevue.dc.html"
+    "SuppressionPrevue.dc.html",
+    "Confidentialite.dc.html",
+    "SignalerSouvenir.dc.html",
+    "AccueilSignalement.dc.html",
+    "SouvenirSignale.dc.html"
   ],
   "pages": [],
   "title": "Quizamily – Pistes chaleureuses"

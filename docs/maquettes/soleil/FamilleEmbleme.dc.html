@@ -91,7 +91,11 @@ body{margin:0}
     </section>
 
     <button type="button" style="min-height: 54px; border: none; border-radius: 27px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #5E260B">{{mainLabel}}</button>
-    <p style="margin: 0; text-align: center; font-size: 13px; font-weight: 700; color: #5E2A12">Seul le créateur de la famille pourra changer l’emblème ensuite.</p>
+    <p style="margin: 0; text-align: center; font-size: 13px; font-weight: 700; color: #5E2A12">Seul l’admin de la famille pourra changer l’emblème ensuite.</p>
+    <sc-if value="{{progression}}" hint-placeholder-val="{{ false }}">
+      <!-- Message de confiance (texte de Sylvain, 2026-12-01) -->
+      <div style="padding: 12px 14px; border-radius: 18px; background: rgba(255,244,232,0.7)"><p style="display: flex; align-items: flex-start; gap: 7px; margin: 0; color: #5E2A12; font-size: 13px; font-weight: 700; line-height: 1.4; "><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A3A12" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg><span>Seuls les membres que tu invites voient les souvenirs. Toutes les données sont protégées et hébergées en France. En savoir plus&nbsp;: <a href="#" style="color: #8A3A12; font-weight: 800; text-decoration: underline">Confidentialité</a></span></p></div>
+    </sc-if>
   </main>
 </div>
 </x-dc>

@@ -720,3 +720,36 @@ Règles : `rgpd.md`, point 3 bis (deux niveaux), et « Arrivée des membres » c
   - **pas d'annonce de départ** : il reste discret ; l'admin le voit seulement dans la liste des membres ;
   - la famille supprimée avec l'admin seul compte suit le même délai (cachée 7 jours, restaurée s'il revient).
 - **Code** : la logique d'effacement est celle du retrait d'un membre (étape 6 undecies, fonction réutilisable) ; il faut en plus supprimer le compte `auth.users` (fonction serveur avec la clé `service_role`, jamais dans l'appli), ce qui demande d'abord les règles de suppression des clés étrangères vers `auth.users`. Google exige aussi une **page web** pour demander la suppression sans l'appli (`deploiement-test.md`).
+
+## 14. Confiance : messages rassurants, page « Confidentialité », signaler un souvenir (maquetté le 2026-12-01)
+
+Étape 6 terdecies de la roadmap. Règles : `rgpd.md` (points 1 à 3) ; décisions de Sylvain du 2026-12-01.
+
+### Messages de confiance (textes de Sylvain, à reprendre mot pour mot)
+
+Une ligne discrète (13 px, cadenas ou « i » brun) ; « Confidentialité » est un lien vers la page ci-dessous.
+
+| Écran (maquette) | Emplacement | Texte |
+|---|---|---|
+| Connexion (`ConnexionB`) | sous « On t'envoie un lien par e-mail, sans mot de passe. » | « Ton adresse sert seulement à te connecter. En savoir plus : Confidentialité » |
+| Carton d'invitation (`RejoindreA`) | sous « Sans mot de passe. Le lien te ramènera ici. » | « Les souvenirs de la famille Chardaire ne sont visibles que par ses membres. En savoir plus : Confidentialité » |
+| Créer une famille, étape 1 (`CreerAFamille`, composant `FamilleEmbleme` avec `progression`) | encart sous le bouton « Suivant » | « Seuls les membres que tu invites voient les souvenirs. Toutes les données sont protégées et hébergées en France. En savoir plus : Confidentialité » — **vrai seulement après le passage du projet Supabase à Paris** (voir la roadmap, « Changer de région Supabase ») |
+| Créer une famille, étape 3 (`CreerACentrales`) et arbre en mode Modifier (`ArbreModifier`, et le futur formulaire d'ajout de personne) | sous « + Ajouter une personne centrale » ; en bas du panneau du mode Modifier | « Tu dois avoir l'accord des personnes dont tu crées les fiches. » |
+| Créer une famille, étape 5 (`CreerAFin`) | dans la carte « Invite les autres », sous l'explication | « Seuls ceux qui ont ce lien peuvent rejoindre la famille. Il expire au bout de 48 h. » |
+| Ajouter un souvenir (`Fait`, visible dans `FaitApercu`) | sous le champ « Anecdote (facultatif) » | « Prends soin de ne pas écrire d'informations de santé ou trop intimes sans l'accord de la personne. » |
+
+Au passage : la phrase de l'étape 1 « Seul le créateur de la famille pourra changer l'emblème ensuite » devient « Seul l'admin de la famille… » (le rôle d'admin peut changer de main).
+
+### Page « Confidentialité » (`Confidentialite`)
+
+Ouverte par les liens ci-dessus et depuis Mon compte. En-tête « Tes souvenirs restent dans la famille », puis 6 cartes : **Qui voit quoi** (seuls les membres de la famille ; les autres familles ne voient rien) ; **Ce qu'on ne fera jamais** (rien n'est revendu ni utilisé à d'autres fins que le jeu ; l'e-mail sert seulement à se connecter) ; **Où sont les données** (protégées et hébergées en France, à Paris, chez Supabase — **après la migration**) ; **Un souvenir qui gêne** (tout membre peut signaler sans que l'admin sache qui ; l'admin et l'équipe de Quizamily peuvent alors le lire pour décider de le retirer) ; **Ceux qui n'ont pas l'appli** (préviens Mamie ; elle ou un proche peut demander à voir, corriger, retirer) ; **Tes droits** (tout depuis Mon compte). Bouton « Mon compte », contact (**adresse à créer avec le domaine** ; `bonjour@quizamily.fr` est un exemple) et lien « Politique de confidentialité complète » (texte juridique **à écrire**, `rgpd.md`, point 4). **Ne promettre que ce qui est vrai** au moment de la mise en ligne.
+
+### Signaler un souvenir (décidé le 2026-12-01)
+
+- **Qui** : tout membre, sur n'importe quel souvenir, depuis le menu ⋯ de la carte du souvenir (révélation, détail du récapitulatif). Le bouton ⋯ n'est pas maquetté.
+- **Volet** (`SignalerSouvenir`) : rappel du souvenir (question, réponse, anecdote), « Pourquoi ? (facultatif) » avec 4 choix (C'est trop intime, C'est blessant, C'est faux, Autre), encart « C'est anonyme : l'admin de la famille ne saura pas que c'est toi. Il pourra retirer le souvenir. L'équipe de Quizamily est aussi prévenue. », « Envoyer le signalement ».
+- **Anonyme vis-à-vis de l'admin** (décidé le 2026-12-01) ; le gestionnaire de l'appli voit qui a signalé.
+- **Alerte à l'admin** (`AccueilSignalement`) : carte rouge pâle sur l'accueil, « Un souvenir a été signalé — Sur Marie · à toi de décider », visible par l'admin seulement, **reste affichée tant qu'il n'a pas décidé** (contrairement aux annonces).
+- **Décision de l'admin** (`SouvenirSignale`) : le souvenir en entier (auteur, date de révélation), la raison et la date du signalement (anonyme), puis **« Retirer le souvenir »** (« Il disparaît pour toute la famille. Lucien est prévenu. ») ou **« Garder le souvenir »** (« Le signalement est classé. »).
+- **Alerte au gestionnaire de l'appli (Sylvain)** : pas de back-office pour l'instant. **Proposé** : 1) dès maintenant, une table des signalements consultable depuis le tableau de bord Supabase ; 2) quand le domaine existera, un e-mail à chaque signalement ; un vrai back-office plus tard. Sert aussi de recours quand l'admin lui-même pose problème.
+- **Proposé, à confirmer par Sylvain** : l'auteur est prévenu que son souvenir a été retiré (sans savoir qui l'a signalé) ; le retrait d'un souvenir est définitif (pas de corbeille) ; un même membre ne peut signaler qu'une fois le même souvenir.

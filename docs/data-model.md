@@ -34,6 +34,16 @@ member_joined_events       -- À AJOUTER (ou dérivé de persons.joined_at + inv
                           -- Une annonce (arrivée, changement d'admin) disparaît une fois vue (2026-12-01) : une lecture
                           -- par compte, même mécanisme que « Ça discute ! » (fact_comment_reads)
 
+fact_reports               -- À AJOUTER (2026-12-01, étape 6 terdecies) : signalements de souvenirs
+  id, family_id, fact_id
+  reported_by              -- le membre qui signale : JAMAIS exposé à l'admin (anonyme) ; visible du gestionnaire
+                          -- (tableau de bord Supabase / futur back-office) — l'appli lit via une fonction qui l'omet
+  reason                   -- 'trop_intime' | 'blessant' | 'faux' | 'autre' | null (facultatif)
+  created_at
+  status                   -- 'open' | 'removed' (souvenir retiré par l'admin) | 'kept' (classé)
+  decided_by, decided_at
+  -- proposé : un seul signalement ouvert par membre et par souvenir ; e-mail au gestionnaire quand le domaine existera
+
 -- ===== Départs et effacement (conçu le 2026-12-01, étape 6 duodecies ; écrans : ecrans.md, écran 13 ;
 -- règles : rgpd.md, points 3 bis et 3 ter). PROPOSITION, à confirmer par Claude Code au moment de coder. =====
 departure_requests         -- À AJOUTER : une demande de départ en attente d'effacement définitif

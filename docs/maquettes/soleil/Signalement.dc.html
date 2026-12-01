@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Signaler un souvenir</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- Signaler un souvenir (conçu le 2026-12-01, étape 6 terdecies).
+     vue volet : le membre touche « Signaler » (menu ⋯ de la carte du souvenir : révélation, détail du récapitulatif) ; volet par-dessus la révélation.
+       Signalement ANONYME vis-à-vis de l'admin (décidé le 2026-12-01) ; le gestionnaire de l'appli (back-office) voit qui a signalé.
+     vue admin : l'admin ouvre la carte « Un souvenir a été signalé » de l'accueil et décide (retirer / garder). -->
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; font-family: Nunito, system-ui, sans-serif; color: #3B1F14">
+
+  <sc-if value="{{isVolet}}" hint-placeholder-val="{{ true }}">
+    <dc-import name="Revelation" etat="trouve" hint-size="390px,1560px"></dc-import>
+    <div aria-hidden="true" style="position: absolute; inset: 0; z-index: 8; background: rgba(59,31,20,0.45)"></div>
+    <section role="dialog" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; padding: 10px 18px 24px; border-radius: 30px 30px 0 0; background: #FFF4E8; box-shadow: 0 -10px 30px rgba(59,31,20,0.25)">
+      <span aria-hidden="true" style="align-self: center; width: 44px; height: 5px; margin-bottom: 4px; border-radius: 3px; background: #E2CDB4"></span>
+      <span style="display: flex; align-items: center; gap: 10px">
+        <span style="display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 20px; background: #FDE3D3; color: #A33A2A">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"></path></svg>
+        </span>
+        <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 24px">Signaler ce souvenir</span>
+      </span>
+      <div style="{{carteSouvenir}}">
+        <span style="font-size: 13px; font-weight: 800; color: #6E4A3A">En quelle année Marie a-t-elle pris l’avion pour la première fois&nbsp;?</span>
+        <span style="font-size: 15px; font-weight: 800">1972</span>
+        <span style="font-size: 14px; font-weight: 700; line-height: 1.35; color: #5E2A12">«&nbsp;Elle l’a pris pour aller se faire opérer à Paris, elle n’en a jamais parlé à personne.&nbsp;»</span>
+      </div>
+      <span style="font-size: 14px; font-weight: 800; color: #6E4A3A">Pourquoi&nbsp;? <span style="font-weight: 700">(facultatif)</span></span>
+      <span style="display: flex; flex-wrap: wrap; gap: 8px">
+        <sc-for list="{{raisons}}" as="r" hint-placeholder-count="4">
+          <button type="button" style="{{r.style}}">{{r.texte}}</button>
+        </sc-for>
+      </span>
+      <span style="display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 16px; background: #FFFFFF; font-size: 13px; font-weight: 700; line-height: 1.4; color: #5E2A12">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A3A12" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+        <span>C’est anonyme&nbsp;: l’admin de la famille ne saura pas que c’est toi. Il pourra retirer le souvenir. L’équipe de Quizamily est aussi prévenue.</span>
+      </span>
+      <button type="button" style="min-height: 52px; margin-top: 2px; border: none; border-radius: 26px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #5E260B">Envoyer le signalement</button>
+      <button type="button" style="min-height: 40px; border: none; background: transparent; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">Annuler</button>
+    </section>
+  </sc-if>
+
+  <sc-if value="{{isAdmin}}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; display: flex; flex-direction: column; background: linear-gradient(180deg, #FFC98A 0%, #FFA36B 42%, #F48A86 100%)">
+      <header style="display: flex; align-items: center; gap: 4px; padding: 16px 16px 6px 8px">
+        <button type="button" aria-label="Retour" style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; border: none; border-radius: 22px; background: transparent; color: #3B1F14; cursor: pointer">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+        </button>
+        <h1 style="flex: 1; margin: 0; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 25px">Souvenir signalé</h1>
+      </header>
+      <main style="display: flex; flex-direction: column; gap: 14px; flex: 1; padding: 6px 16px 26px">
+        <section style="display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border-radius: 26px; background: #FFF4E8; box-shadow: 0 6px 0 rgba(138,58,18,0.2)">
+          <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #6E4A3A">Le souvenir</span>
+          <span style="font-size: 15px; font-weight: 800; line-height: 1.35">En quelle année Marie a-t-elle pris l’avion pour la première fois&nbsp;?</span>
+          <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 30px; line-height: 1">1972</span>
+          <span style="font-size: 14px; font-weight: 700; line-height: 1.4; color: #5E2A12">«&nbsp;Elle l’a pris pour aller se faire opérer à Paris, elle n’en a jamais parlé à personne.&nbsp;»</span>
+          <span style="font-size: 13px; font-weight: 700; color: #6E4A3A">Écrit par Lucien · révélé le 22 novembre</span>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 6px; padding: 14px 18px; border-radius: 22px; background: #FDE3D3">
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; color: #A33A2A">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"></path></svg>
+            Signalé&nbsp;: c’est trop intime
+          </span>
+          <span style="font-size: 13px; font-weight: 700; line-height: 1.35; color: #5E2A12">Hier, par un membre de la famille (anonyme). L’équipe de Quizamily est aussi prévenue.</span>
+        </section>
+        <div style="display: flex; flex-direction: column; gap: 10px; margin-top: auto">
+          <button type="button" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; padding: 8px 16px; border: none; border-radius: 30px; background: #C8423A; color: #FFFFFF; font-family: Nunito, sans-serif; cursor: pointer; box-shadow: 0 5px 0 #8E2A24">
+            <span style="font-size: 16px; font-weight: 800">Retirer le souvenir</span>
+            <span style="font-size: 12px; font-weight: 700; opacity: 0.9">Il disparaît pour toute la famille. Lucien est prévenu.</span>
+          </button>
+          <button type="button" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; padding: 8px 16px; border: 2px solid #8A3A12; border-radius: 30px; background: #FFF4E8; color: #8A3A12; font-family: Nunito, sans-serif; cursor: pointer">
+            <span style="font-size: 16px; font-weight: 800">Garder le souvenir</span>
+            <span style="font-size: 12px; font-weight: 700">Le signalement est classé.</span>
+          </button>
+        </div>
+      </main>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"vue":{"editor":"enum","default":"volet","options":["volet","admin"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const v = this.props.vue || 'volet';
+    const raisons = ['C’est trop intime', 'C’est blessant', 'C’est faux', 'Autre'].map((texte, i) => ({
+      texte,
+      style: 'min-height: 38px; padding: 0 14px; border-radius: 19px; font-family: Nunito, sans-serif; font-size: 14px; font-weight: 800; cursor: pointer; ' + (i === 0 ? 'border: 2px solid #8A3A12; background: #8A3A12; color: #FFFFFF' : 'border: 2px solid #EAD7C0; background: #FFFFFF; color: #5E2A12'),
+    }));
+    return {
+      isVolet: v === 'volet', isAdmin: v === 'admin', raisons,
+      carteSouvenir: 'display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 18px; background: #FFFFFF; border-left: 5px solid #E2CDB4',
+    };
+  }
+}
+</script>
+</body>
+</html>

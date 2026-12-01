@@ -68,7 +68,7 @@ Sources : [article 17 et article 12.3 commentés](https://www.donneespersonnelle
 1. **Politique de confidentialité**, en mots simples : quelles données, pourquoi, combien de temps, où, qui y a accès, droits et contact.
 2. **Conditions d'utilisation** : l'utilisateur s'engage à ne partager que ce que les personnes concernées accepteraient, sans données sensibles ni contenus blessants. Elles prévoient aussi le signalement et le retrait.
 3. **Registre des traitements** : un document simple, obligatoire.
-4. **Sous-traitant** : Supabase. Vérifier la **région d'hébergement (Union européenne)**, l'accord de traitement des données (DPA) de Supabase et la liste de ses propres sous-traitants. Même chose pour l'envoi d'e-mails (Resend).
+4. **Sous-traitant** : Supabase. **Région constatée le 2026-12-01 : `eu-west-1` (Irlande, dans l'UE)** ; passage à `eu-west-3` (Paris) envisagé pour pouvoir écrire « hébergées en France » (roadmap, « Changer de région Supabase »). Vérifier aussi l'accord de traitement des données (DPA) de Supabase et la liste de ses propres sous-traitants. Même chose pour l'envoi d'e-mails (Resend).
 5. **Sécurité** (article 32) : règles d'accès par famille (déjà en place), relecture de sécurité, sauvegardes. Vérifier aussi le **lien d'invitation** (voir `roadmap.md`).
 6. **Violation de données** : procédure pour prévenir la CNIL **sous 72 heures** et les personnes concernées si le risque est élevé.
 7. **Durées de conservation** : ce qui arrive aux comptes inactifs et aux familles abandonnées.

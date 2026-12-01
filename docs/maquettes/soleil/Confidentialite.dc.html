@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Confidentialité</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- Page « Confidentialité » en mots simples (conçue le 2026-12-01, étape 6 terdecies).
+     Ouverte par les liens « En savoir plus : Confidentialité » (connexion, carton d'invitation, création de la famille) et depuis Mon compte.
+     Ne promettre que ce qui est vrai : « hébergées en France » suppose le projet Supabase en eu-west-3 (Paris) — migration à faire ;
+     l'adresse de contact suppose le nom de domaine. La politique de confidentialité complète (texte juridique) reste à écrire (rgpd.md, point 4). -->
+<div style="width: 390px; min-height: 844px; box-sizing: border-box; display: flex; flex-direction: column; background: linear-gradient(180deg, #FFC98A 0%, #FFA36B 42%, #F48A86 100%); font-family: Nunito, system-ui, sans-serif; color: #3B1F14">
+  <header style="display: flex; align-items: center; gap: 4px; padding: 16px 16px 6px 8px">
+    <button type="button" aria-label="Retour" style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; border: none; border-radius: 22px; background: transparent; color: #3B1F14; cursor: pointer">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+    </button>
+    <h1 style="flex: 1; margin: 0; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 25px">Confidentialité</h1>
+  </header>
+  <main style="display: flex; flex-direction: column; gap: 12px; padding: 6px 16px 28px">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 12px 8px; text-align: center">
+      <span style="display: flex; align-items: center; justify-content: center; width: 64px; height: 64px; border-radius: 32px; background: #FFF4E8; color: #8A3A12; box-shadow: 0 5px 0 rgba(138,58,18,0.22)">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+      </span>
+      <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 26px; line-height: 1.15">Tes souvenirs restent dans la famille</span>
+    </div>
+    <sc-for list="{{blocs}}" as="b" hint-placeholder-count="6">
+      <section style="display: flex; gap: 12px; padding: 14px 16px; border-radius: 24px; background: #FFF4E8; box-shadow: 0 5px 0 rgba(138,58,18,0.18)">
+        <span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 38px; height: 38px; border-radius: 19px; background: #FFE1C2; color: #8A3A12">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{b.icone}}"></path></svg>
+        </span>
+        <span style="display: flex; flex-direction: column; gap: 3px">
+          <span style="font-size: 16px; font-weight: 800">{{b.titre}}</span>
+          <span style="font-size: 14px; font-weight: 700; line-height: 1.4; color: #5E2A12">{{b.texte}}</span>
+        </span>
+      </section>
+    </sc-for>
+    <button type="button" style="min-height: 50px; margin-top: 4px; border: none; border-radius: 25px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #5E260B">Mon compte</button>
+    <span style="font-size: 13px; font-weight: 700; line-height: 1.4; text-align: center; color: #5E2A12">Une question&nbsp;? Écris-nous à bonjour@quizamily.fr<br><a href="#" style="color: #8A3A12; font-weight: 800">Politique de confidentialité complète</a></span>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1190}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      blocs: [
+        { titre: 'Qui voit quoi', texte: 'Seuls les membres de ta famille voient ses souvenirs, ses réponses et ses commentaires. Les autres familles ne voient rien.', icone: 'M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M10 3.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7zM21 20v-1a4 4 0 0 0-3-3.9M16 3.6a3.5 3.5 0 0 1 0 6.8' },
+        { titre: 'Ce qu’on ne fera jamais', texte: 'Rien n’est revendu ni utilisé à d’autres fins que le jeu. Ton adresse e-mail sert seulement à te connecter.', icone: 'M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6zM9 12l2 2 4-4' },
+        { titre: 'Où sont les données', texte: 'Elles sont protégées et hébergées en France, à Paris, chez notre hébergeur Supabase.', icone: 'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11zM12 7.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5z' },
+        { titre: 'Un souvenir qui gêne', texte: 'Tout membre peut signaler un souvenir, sans que l’admin sache qui. L’admin de la famille et l’équipe de Quizamily peuvent alors le lire pour décider de le retirer.', icone: 'M5 21V4M5 4h11l-2 4 2 4H5' },
+        { titre: 'Ceux qui n’ont pas l’appli', texte: 'Mamie n’a pas de compte&nbsp;? Ses souvenirs la concernent quand même. Préviens-la : elle, ou un proche pour elle, peut demander à les voir, les corriger ou les retirer.'.replace('&nbsp;', ' '), icone: 'M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z' },
+        { titre: 'Tes droits', texte: 'Voir, télécharger ou effacer tes données, quitter une famille ou l’appli : tout se fait depuis Mon compte.', icone: 'M12 4v11M7 10l5 5 5-5M5 20h14' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
