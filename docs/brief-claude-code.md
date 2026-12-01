@@ -14,13 +14,14 @@
 ## 1. À lire en premier
 
 1. `docs/roadmap.md` : le récapitulatif en haut, l'étape **6 undecies**, et « Points à décider » (dont la question d'entrée, **mise de côté**).
-2. `docs/ecrans.md`, « Règles communes », **« Arrivée des membres : invitations, réglages de l'admin, retrait »** : tout le lot A y est spécifié, y compris « Changer d'admin », le sort des contributions d'un membre retiré et la description des maquettes.
+2. `docs/ecrans.md`, « Règles communes », **« Arrivée des membres : invitations, réglages de l'admin, retrait »** (et l'**écran 13 « Mon compte »** pour la suite) : tout le lot A y est spécifié, y compris « Changer d'admin », le sort des contributions d'un membre retiré et la description des maquettes.
 3. `docs/data-model.md` : les lignes **« À AJOUTER »** du 2026-11-26 et du 2026-12-01 (`families.admin_user_id`, `invite_policy`, `family_bans`, `persons.last_seen_at`, `admin_change_events`, alerte d'arrivée). **Ne pas créer** `entry_question` / `entry_answer` (mises de côté).
 4. `docs/rgpd.md`, point 3 bis : ce que « Supprimer mon compte » supprime ou garde. « Retirer » un membre suit les mêmes règles.
 5. Les maquettes, dans `docs/maquettes/soleil/` (index : `docs/maquettes/LISEZMOI.md`) :
    - Réglages, **piste B retenue** : `ReglagesB`, `ReglagesBMembres`, `ReglagesBInviter`. `ReglagesA` n'est **pas retenue**, mais sa carte « Administration » donne le contenu de la sous-page Administration, qui n'a pas de maquette à elle.
    - Volets : `ReglagesRetirer`, `ReglagesDeleguer`, `ReglagesDeleguerConfirmer` (composant `ReglagesVolet`).
    - Accueil : `AccueilMenu` (lien « Réglages de la famille » pour l'admin), `AccueilMenuMembre`, `AccueilInviter`, `AccueilReclamer` (composant `AccueilVolet`), `AccueilAnnonces`, `AccueilAnnonceReprise`. Les nouveaux paramètres de `AccueilEmbleme` sont `role`, `invitation`, `reclamer`, `arrivee` et `passation`.
+   - Pour l'étape suivante (6 duodecies) : `Compte` (paramètre `vue`) et ses écrans `MonCompte`, `SupprimerAvant`, `SupprimerResume`, `EffacerTout`, `SupprimerConfirmer`, `CompteSupprime`, `QuitterFamille`, `SuppressionPrevue`. Le menu de la famille et celui du choix de famille ont une entrée « Mon compte ».
    - Reprendre telles quelles les valeurs de style (couleurs, tailles, arrondis). `support.js` est absent, c'est normal.
 
 ## 2. Programme, en lots
@@ -46,7 +47,7 @@
    - **« Retirer »** (un vrai membre) : ses réponses, rattrapages, commentaires et réactions sont supprimés. Les souvenirs qu'il a écrits restent, avec **« Ancien membre »** comme auteur. Dans les bilans figés, son nom devient « Ancien membre ». Il peut revenir avec un nouveau lien.
    - **« Retirer et bloquer »** (un intrus) : **tout est effacé**, souvenirs écrits compris, et il est inscrit dans `family_bans`. Un nouveau lien remplace l'ancien.
    - Dans les deux cas, un profil qu'il avait réclamé redevient « sans compte ».
-   - **Écrire cette logique dans une fonction réutilisable** : « Supprimer mon compte » s'en servira plus tard.
+   - **Écrire cette logique dans une fonction réutilisable, famille par famille** : « Quitter une famille », « Supprimer mon compte » et « Effacer toutes mes données » (étape 6 duodecies, conçue le 2026-12-01) s'en serviront. **Elle doit pouvoir travailler en deux temps** : déplacer les données dans une « corbeille » côté serveur, illisible par l'appli, puis soit les **restaurer**, soit les **purger** au bout de 7 jours. Voir `data-model.md`, « Départs et effacement », et la roadmap, étape 6 duodecies. Même si le retrait par l'admin efface tout de suite (question posée à Sylvain), concevoir la fonction pour qu'elle serve aux deux.
    - **Attention** : les clés étrangères vers `auth.users` n'ont pas de règle de suppression. Étudier d'abord comment représenter « Ancien membre » (colonne d'auteur rendue vide ? personne fictive ?) et **proposer la solution à Sylvain avant de la coder** si ce n'est pas évident.
 4. **Écrans** :
    - **Réglages de la famille (piste B)** : en-tête, puis 4 rubriques. « Emblème et nom » mène à l'écran de personnalisation existant. Les autres : Invitations, Membres, Administration.
@@ -61,6 +62,8 @@
 **Lot B : intro animée de la connexion** (reportée à l'étape 6 sexies). Maquette `ConnexionIntro.dc.html` (générée par `ConnexionIntro.gen.py`, boucle de 16 s sur le canvas). Chronologie et règles dans `ecrans.md`, écran 1 : elle ne joue qu'une fois, et un double toucher la passe.
 
 **Lot C : rattrapage, avertissement en entrant dans l'arbre ou le bilan** (reporté à l'étape 6 nonies). Maquette `ArbreRattrapage.dc.html`. Spécification dans `ecrans.md`, « Arriver en cours de route ».
+
+**Ensuite, après ce programme** : **étape 6 duodecies, « Mon compte »** (quitter une famille, supprimer son compte, effacer ses données, délai de 7 jours restaurable). Elle est conçue et maquettée : `ecrans.md`, écran 13, et roadmap, étape 6 duodecies. Ce qu'on a décidé, pourquoi, et la solution technique proposée y sont détaillés. À lire dès maintenant pour bien concevoir la fonction d'effacement du lot A.
 
 **Plus tard, pas dans ce programme** :
 - les communes françaises (report volontaire, à cause des homonymes) ;
@@ -89,4 +92,4 @@
 
 ## 5. Message à coller à Claude Code pour démarrer
 
-> Bonjour ! Mets-toi à jour du GitHub, puis lis `docs/brief-claude-code.md` en entier (il a été réécrit le 1er décembre) et les documents qu'il cite. Avant d'écrire du code, fais-moi un plan : les étapes, les migrations, comment tu représentes « Ancien membre » quand on retire quelqu'un, et surtout **comment tu vas regrouper et optimiser les tests** (comptes de test en plus, vérifications SQL, un seul passage à l'écran par lot). Attends mon accord avant de commencer.
+> Bonjour ! Mets-toi à jour du GitHub, puis lis `docs/brief-claude-code.md` en entier (il a été réécrit le 1er décembre) et les documents qu'il cite. Avant d'écrire du code, fais-moi un plan : les étapes, les migrations, comment tu représentes « Ancien membre » quand on retire quelqu'un, comment ta fonction d'effacement prépare la « corbeille » de 7 jours de l'étape suivante (6 duodecies), et surtout **comment tu vas regrouper et optimiser les tests** (comptes de test en plus, vérifications SQL, un seul passage à l'écran par lot). Attends mon accord avant de commencer.
