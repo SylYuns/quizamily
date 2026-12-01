@@ -31,6 +31,37 @@ admin_change_events        -- À AJOUTER (2026-12-01) : family_id, from_user_id,
 
 member_joined_events       -- À AJOUTER (ou dérivé de persons.joined_at + invites.created_by) : pour l'alerte
                           -- « Claire a rejoint la famille, invitée par Bernard » à toute la famille
+                          -- Une annonce (arrivée, changement d'admin) disparaît une fois vue (2026-12-01) : une lecture
+                          -- par compte, même mécanisme que « Ça discute ! » (fact_comment_reads)
+
+-- ===== Départs et effacement (conçu le 2026-12-01, étape 6 duodecies ; écrans : ecrans.md, écran 13 ;
+-- règles : rgpd.md, points 3 bis et 3 ter). PROPOSITION, à confirmer par Claude Code au moment de coder. =====
+departure_requests         -- À AJOUTER : une demande de départ en attente d'effacement définitif
+  id
+  user_id                  -- le compte qui part
+  scope                    -- 'account' (Supprimer mon compte / Effacer toutes mes données)
+                          -- | 'family' (Quitter une famille) | 'removal' (Retirer par l'admin, si la corbeille
+                          -- s'applique aussi au retrait : question posée à Sylvain le 2026-12-01)
+  family_id                -- null pour 'account' (toutes ses familles)
+  level                    -- 'leave' (garder les souvenirs sur soi et la fiche) | 'erase_all' (les effacer aussi)
+  erase_written            -- bool : effacer aussi les souvenirs écrits (sinon signés « Ancien membre »)
+  requested_at
+  purge_at                 -- requested_at + 7 jours : effacement définitif automatique (tâche planifiée)
+  restored_at, purged_at   -- l'un ou l'autre, une fois la demande close
+
+-- Corbeille (proposition) : au clic, les lignes concernées sont DÉPLACÉES dans un schéma que l'appli ne peut
+-- pas lire (ex. schéma `trash`, aucune règle d'accès pour les clients), avec la demande (departure_request_id)
+-- et ce qu'il faut pour défaire l'anonymisation (quels souvenirs étaient signés par lui avant « Ancien membre »).
+-- Restaurer = remettre les lignes à leur place ; purge à purge_at = supprimer les lignes de la corbeille puis,
+-- pour scope 'account', le compte auth.users (fonction serveur avec la clé service_role, jamais dans l'appli).
+-- Avantage : aucune requête de l'appli n'a besoin d'un filtre « compte en suppression ».
+-- Pendant les 7 jours : la fiche de la personne n'est PAS réclamable (exclue de get_invite_unclaimed_persons) ;
+-- le compte, s'il se reconnecte, ne voit que l'écran « Suppression prévue » (Restaurer / confirmer le départ).
+-- Ne reviennent pas à la restauration : le rôle d'admin (délégué avant), les bilans figés pendant l'absence,
+-- le résultat des révélations passées pendant l'absence.
+-- « Ancien membre » : comment le représenter (auteur rendu vide ? personne fictive « Ancien membre » ?) est à
+-- proposer par Claude Code ; la même représentation sert au retrait d'un membre (étape 6 undecies).
+-- Téléchargement de ses souvenirs (« Mon compte ») : données brutes (JSON ou CSV), décidé le 2026-12-01.
 
 persons
   id, family_id
