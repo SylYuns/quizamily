@@ -603,6 +603,20 @@
       "x": 3450,
       "y": 25984,
       "title": "Compte supprimé · au revoir"
+    },
+    "QuitterFamille.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 3920,
+      "y": 25984,
+      "title": "Quitter une famille · 2 choix (7 jours pour revenir)"
+    },
+    "SuppressionPrevue.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 4390,
+      "y": 25984,
+      "title": "Reconnexion pendant les 7 jours · « Restaurer mon compte »"
     }
   },
   "createdOnFiles": {
@@ -738,7 +752,7 @@
     },
     "titreCompte": {
       "kind": "title1",
-      "maxW": 2740,
+      "maxW": 3680,
       "text": "B · Mon compte : quitter l’appli et effacer ses données",
       "x": 1100,
       "y": 25684
@@ -830,7 +844,9 @@
     "SupprimerResume.dc.html",
     "EffacerTout.dc.html",
     "SupprimerConfirmer.dc.html",
-    "CompteSupprime.dc.html"
+    "CompteSupprime.dc.html",
+    "QuitterFamille.dc.html",
+    "SuppressionPrevue.dc.html"
   ],
   "pages": [],
   "title": "Quizamily – Pistes chaleureuses"
