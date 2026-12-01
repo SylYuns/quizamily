@@ -62,6 +62,8 @@ departure_requests         -- À AJOUTER : une demande de départ en attente d'e
 -- « Ancien membre » : comment le représenter (auteur rendu vide ? personne fictive « Ancien membre » ?) est à
 -- proposer par Claude Code ; la même représentation sert au retrait d'un membre (étape 6 undecies).
 -- Téléchargement de ses souvenirs (« Mon compte ») : données brutes (JSON ou CSV), décidé le 2026-12-01.
+-- Retrait par l'admin : « Retirer » passe aussi par la corbeille de 7 jours (scope 'removal', l'admin peut annuler) ;
+-- « Retirer et bloquer » efface tout de suite (décidé le 2026-12-01).
 
 persons
   id, family_id
