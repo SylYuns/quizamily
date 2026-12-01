@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mon compte</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- Mon compte et quitter l'appli (maquetté le 2026-12-01, règles : rgpd.md, point 3 bis).
+     Ouvert depuis « Mon compte » dans le menu de la famille ou le menu du choix de famille.
+     vue compte : la page Mon compte.
+     vue avant : « Avant de partir » — l'admin d'une famille où d'autres ont un compte doit déléguer ; une famille où il est le seul compte sera supprimée.
+     vue resume : « Supprimer mon compte », ce qui est effacé / gardé, option d'effacer aussi les souvenirs écrits.
+     vue tout : « Effacer toutes mes données », idem plus les souvenirs sur soi et la fiche dans l'arbre.
+     vue confirmer : dernière confirmation.  vue fin : au revoir. -->
+<div style="{{cadre}}">
+
+  <sc-if value="{{avecEntete}}" hint-placeholder-val="{{ true }}">
+    <header style="display: flex; align-items: center; gap: 4px; padding: 16px 16px 6px 8px">
+      <button type="button" aria-label="Retour" style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; border: none; border-radius: 22px; background: transparent; color: #3B1F14; cursor: pointer">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+      </button>
+      <h1 style="{{h1}}">{{titre}}</h1>
+      <sc-if value="{{etapeOn}}" hint-placeholder-val="{{ false }}">
+        <span style="flex-shrink: 0; padding: 0 10px; height: 26px; border-radius: 13px; background: rgba(255,244,232,0.6); color: #5E2A12; font-size: 13px; font-weight: 800; line-height: 26px">{{etape}}</span>
+      </sc-if>
+    </header>
+  </sc-if>
+
+  <main style="{{mainStyle}}">
+
+    <!-- ================= MON COMPTE ================= -->
+    <sc-if value="{{isCompte}}" hint-placeholder-val="{{ true }}">
+      <section style="display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 30px; background: #FFF4E8; box-shadow: 0 7px 0 rgba(138,58,18,0.22)">
+        <span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 60px; height: 60px; box-sizing: border-box; border: 3px solid #FFFFFF; border-radius: 30px; background: #F7A06A; color: #4A1E06; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 26px; box-shadow: 0 2px 0 rgba(138,58,18,0.15)">S</span>
+        <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+          <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 23px; line-height: 1.1">Sylvain</span>
+          <span style="font-size: 14px; font-weight: 700; color: #6E4A3A">sylvain@exemple.fr</span>
+        </span>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 4px; padding: 18px 18px 10px; border-radius: 30px; background: #FFF4E8; box-shadow: 0 7px 0 rgba(138,58,18,0.22)">
+        <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 22px">Mes familles</span>
+        <sc-for list="{{familles}}" as="f" hint-placeholder-count="2">
+          <div style="{{f.ligne}}">
+            <span style="display: flex; flex-shrink: 0; padding: 3px; border-radius: 50%; background: #FFFFFF">
+              <dc-import name="Logo" animal="{{f.animal}}" couleur="{{f.couleur}}" taille="{{ 40 }}" hint-size="40px,40px"></dc-import>
+            </span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 1px; min-width: 0">
+              <span style="font-size: 16px; font-weight: 800">{{f.nom}}</span>
+              <span style="font-size: 13px; font-weight: 700; line-height: 1.3; color: #6E4A3A">{{f.texte}}</span>
+            </span>
+            <button type="button" style="flex-shrink: 0; height: 36px; padding: 0 13px; border: 2px solid #D9BFA0; border-radius: 18px; background: #FFFFFF; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 14px; font-weight: 800; cursor: pointer">Quitter</button>
+          </div>
+        </sc-for>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 10px; padding: 18px; border-radius: 30px; background: #FFF4E8; box-shadow: 0 7px 0 rgba(138,58,18,0.22)">
+        <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 22px">Mes souvenirs</span>
+        <button type="button" style="display: flex; align-items: center; gap: 12px; padding: 0; border: none; background: transparent; text-align: left; font-family: Nunito, sans-serif; color: #3B1F14; cursor: pointer">
+          <span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 21px; background: #FFE1C2; color: #8A3A12">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>
+          </span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 1px">
+            <span style="font-size: 16px; font-weight: 800">Télécharger mes souvenirs</span>
+            <span style="font-size: 13px; font-weight: 700; line-height: 1.3; color: #6E4A3A">Ceux que tu as écrits et ceux qui parlent de toi, dans un fichier à garder.</span>
+          </span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A3A12" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 6l6 6-6 6"></path></svg>
+        </button>
+      </section>
+
+      <button type="button" style="min-height: 50px; border: 2px solid #8A3A12; border-radius: 25px; background: transparent; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer">Se déconnecter</button>
+
+      <section style="display: flex; flex-direction: column; margin-top: 8px; border-radius: 26px; background: rgba(255,244,232,0.55); overflow: hidden">
+        <span style="padding: 14px 18px 4px; font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #6E4A3A">Quitter Quizamily</span>
+        <sc-for list="{{quitter}}" as="q" hint-placeholder-count="2">
+          <a href="#" style="{{q.style}}">
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+              <span style="font-size: 16px; font-weight: 800; color: #A33A2A">{{q.titre}}</span>
+              <span style="font-size: 13px; font-weight: 700; line-height: 1.3; color: #6E4A3A">{{q.texte}}</span>
+            </span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A33A2A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 6l6 6-6 6"></path></svg>
+          </a>
+        </sc-for>
+      </section>
+    </sc-if>
+
+    <!-- ================= AVANT DE PARTIR (admin) ================= -->
+    <sc-if value="{{isAvant}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; gap: 4px; padding: 0 4px">
+        <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 26px; line-height: 1.15">Avant de partir</span>
+        <span style="font-size: 15px; font-weight: 700; line-height: 1.4; color: #5E2A12">Tu es l’admin de deux familles. Il faut d’abord décider ce qu’elles deviennent.</span>
+      </div>
+
+      <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px 18px 18px; border-radius: 30px; background: #FFF4E8; box-shadow: 0 7px 0 rgba(138,58,18,0.22)">
+        <span style="display: flex; align-items: center; gap: 12px">
+          <span style="display: flex; flex-shrink: 0; padding: 3px; border-radius: 50%; background: #FFFFFF"><dc-import name="Logo" animal="vache" taille="{{ 44 }}" hint-size="44px,44px"></dc-import></span>
+          <span style="flex: 1; font-size: 17px; font-weight: 800">Famille Chardaire</span>
+          <span style="flex-shrink: 0; padding: 0 10px; height: 26px; border-radius: 13px; background: #FFE1C2; color: #8A3A12; font-size: 12px; font-weight: 800; line-height: 26px">À faire</span>
+        </span>
+        <span style="font-size: 14px; font-weight: 700; line-height: 1.4; color: #5E2A12">D’autres membres ont un compte. Passe l’administration à l’un d’eux pour que la famille continue sans toi.</span>
+        <button type="button" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border: none; border-radius: 25px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #5E260B">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 7h12l-3-3M17 17H5l3 3"></path></svg>
+          Déléguer l’administration
+        </button>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px 18px 18px; border-radius: 30px; background: #FFF4E8; box-shadow: 0 7px 0 rgba(138,58,18,0.22)">
+        <span style="display: flex; align-items: center; gap: 12px">
+          <span style="display: flex; flex-shrink: 0; padding: 3px; border-radius: 50%; background: #FFFFFF"><dc-import name="Logo" animal="lezard" couleur="jaune" taille="{{ 44 }}" hint-size="44px,44px"></dc-import></span>
+          <span style="flex: 1; font-size: 17px; font-weight: 800">Famille Delatour</span>
+          <span style="flex-shrink: 0; padding: 0 10px; height: 26px; border-radius: 13px; background: #FDE3D3; color: #A33A2A; font-size: 12px; font-weight: 800; line-height: 26px">Sera supprimée</span>
+        </span>
+        <span style="font-size: 14px; font-weight: 700; line-height: 1.4; color: #5E2A12">Tu es le seul membre à avoir un compte. La famille disparaîtra avec toi : l’arbre, les 18 souvenirs et les réponses.</span>
+        <button type="button" style="display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; border: 2px solid #8A3A12; border-radius: 25px; background: transparent; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"></path></svg>
+          Télécharger ses souvenirs
+        </button>
+      </section>
+
+      <div style="display: flex; flex-direction: column; gap: 8px; margin-top: auto">
+        <button type="button" disabled style="min-height: 54px; border: none; border-radius: 27px; background: rgba(138,58,18,0.35); color: rgba(255,255,255,0.9); font-family: Nunito, sans-serif; font-size: 17px; font-weight: 800">Continuer</button>
+        <span style="font-size: 13px; font-weight: 700; text-align: center; color: #5E2A12">Délègue d’abord l’administration de la famille Chardaire.</span>
+      </div>
+    </sc-if>
+
+    <!-- ================= CE QUI VA SE PASSER (niveaux 1 et 2) ================= -->
+    <sc-if value="{{isResume}}" hint-placeholder-val="{{ false }}">
+      <span style="padding: 0 4px; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 26px; line-height: 1.15">Ce qui va se passer</span>
+
+      <section style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 26px; background: #FFF4E8; box-shadow: 0 6px 0 rgba(138,58,18,0.2)">
+        <span style="display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; color: #A33A2A">
+          <span style="display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 17px; background: #FDE3D3">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg>
+          </span>
+          Effacé
+        </span>
+        <sc-for list="{{efface}}" as="t" hint-placeholder-count="3">
+          <span style="display: flex; align-items: flex-start; gap: 10px; font-size: 14px; font-weight: 700; line-height: 1.35; color: #5E2A12">
+            <span style="flex-shrink: 0; width: 7px; height: 7px; margin: 6px 0 0 13px; border-radius: 4px; background: #C8423A"></span>
+            <span>{{t}}</span>
+          </span>
+        </sc-for>
+      </section>
+
+      <section style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 26px; background: #FFF4E8; box-shadow: 0 6px 0 rgba(138,58,18,0.2)">
+        <span style="display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; color: #2F6B45">
+          <span style="display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 17px; background: #DDF0E2">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg>
+          </span>
+          Gardé pour la famille
+        </span>
+        <sc-for list="{{garde}}" as="t" hint-placeholder-count="3">
+          <span style="display: flex; align-items: flex-start; gap: 10px; font-size: 14px; font-weight: 700; line-height: 1.35; color: #5E2A12">
+            <span style="flex-shrink: 0; width: 7px; height: 7px; margin: 6px 0 0 13px; border-radius: 4px; background: #3F8F5A"></span>
+            <span>{{t}}</span>
+          </span>
+        </sc-for>
+      </section>
+
+      <!-- Option proposée au départ (rgpd.md, 3 bis) : l'anonymat est imparfait dans une petite famille. -->
+      <button type="button" role="switch" style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; width: 100%; padding: 14px 16px; border: 2px solid #EAD7C0; border-radius: 22px; background: rgba(255,244,232,0.7); text-align: left; font-family: Nunito, sans-serif; color: #3B1F14; cursor: pointer">
+        <span style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 15px; font-weight: 800">Effacer aussi les 12 souvenirs que j’ai écrits</span>
+          <span style="font-size: 13px; font-weight: 700; line-height: 1.3; color: #6E4A3A">Dans une petite famille, on peut deviner qui les a écrits.</span>
+        </span>
+        <span style="position: relative; flex-shrink: 0; width: 48px; height: 28px; border-radius: 14px; background: #D9C4AE"><span style="position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 11px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.2)"></span></span>
+      </button>
+
+      <sc-if value="{{isTout}}" hint-placeholder-val="{{ false }}">
+        <span style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 18px; background: #FDE3D3; color: #A33A2A; font-size: 14px; font-weight: 700; line-height: 1.4">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><path d="M12 3l10 18H2z"></path><path d="M12 10v4M12 17.5v.5"></path></svg>
+          <span>Tes proches perdront les 34 souvenirs qui parlent de toi. Pense à les prévenir, ou <a href="#" style="color: #A33A2A; font-weight: 800">télécharge-les d’abord</a>.</span>
+        </span>
+      </sc-if>
+      <sc-if value="{{isNiveau1}}" hint-placeholder-val="{{ true }}">
+        <span style="padding: 0 6px; font-size: 13px; font-weight: 700; line-height: 1.4; text-align: center; color: #5E2A12">Tu veux aussi effacer les souvenirs sur toi ? <a href="#" style="color: #8A3A12; font-weight: 800">Effacer toutes mes données</a></span>
+      </sc-if>
+
+      <div style="display: flex; flex-direction: column; gap: 4px; margin-top: 4px">
+        <button type="button" style="min-height: 54px; border: none; border-radius: 27px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #5E260B">Continuer</button>
+        <button type="button" style="min-height: 44px; border: none; background: transparent; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">Annuler, je reste</button>
+      </div>
+    </sc-if>
+
+    <!-- ================= CONFIRMER ================= -->
+    <sc-if value="{{isConfirmer}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 4px 0; text-align: center">
+        <span style="display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; border-radius: 36px; background: #C8423A; color: #FFFFFF; box-shadow: 0 5px 0 #8E2A24">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"></path></svg>
+        </span>
+        <span style="margin-top: 6px; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 27px; line-height: 1.15">Supprimer ton compte ?</span>
+        <span style="font-size: 15px; font-weight: 700; line-height: 1.4; color: #5E2A12">C’est définitif : ni toi ni nous ne pourrons le récupérer.</span>
+      </div>
+
+      <section style="display: flex; flex-direction: column; gap: 0; border-radius: 24px; background: #FFF4E8; overflow: hidden; box-shadow: 0 6px 0 rgba(138,58,18,0.2)">
+        <sc-for list="{{bilanFamilles}}" as="b" hint-placeholder-count="2">
+          <div style="{{b.ligne}}">
+            <span style="display: flex; flex-shrink: 0; padding: 3px; border-radius: 50%; background: #FFFFFF"><dc-import name="Logo" animal="{{b.animal}}" couleur="{{b.couleur}}" taille="{{ 36 }}" hint-size="36px,36px"></dc-import></span>
+            <span style="flex: 1; display: flex; flex-direction: column; gap: 1px">
+              <span style="font-size: 15px; font-weight: 800">{{b.nom}}</span>
+              <span style="font-size: 13px; font-weight: 700; line-height: 1.3; color: #6E4A3A">{{b.texte}}</span>
+            </span>
+          </div>
+        </sc-for>
+      </section>
+
+      <button type="button" role="checkbox" aria-checked="true" style="display: flex; align-items: center; gap: 12px; padding: 4px 6px; border: none; background: transparent; text-align: left; font-family: Nunito, sans-serif; font-size: 15px; font-weight: 800; color: #3B1F14; cursor: pointer">
+        <span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 26px; height: 26px; box-sizing: border-box; border-radius: 8px; background: #8A3A12; color: #FFFFFF">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+        </span>
+        J’ai compris que c’est définitif
+      </button>
+
+      <div style="display: flex; flex-direction: column; gap: 4px; margin-top: auto">
+        <button type="button" style="min-height: 54px; border: none; border-radius: 27px; background: #C8423A; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #8E2A24">Supprimer mon compte</button>
+        <button type="button" style="min-height: 44px; border: none; background: transparent; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">Annuler, je reste</button>
+      </div>
+    </sc-if>
+
+    <!-- ================= FIN ================= -->
+    <sc-if value="{{isFin}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; flex: 1; padding: 0 12px; text-align: center">
+        <span style="display: flex; align-items: center; justify-content: center; width: 96px; height: 96px; border-radius: 48px; background: #FFF4E8; color: #C8423A; box-shadow: 0 6px 0 rgba(138,58,18,0.22)">
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.4A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.8c0 5.8-7.5 10.4-7.5 10.4z"></path></svg>
+        </span>
+        <span style="font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 30px; line-height: 1.15">Au revoir, Sylvain</span>
+        <span style="font-size: 16px; font-weight: 700; line-height: 1.45; color: #5E2A12">Ton compte est supprimé. Merci pour tous les souvenirs partagés&nbsp;: ils restent dans la famille Chardaire.</span>
+      </div>
+      <button type="button" style="min-height: 54px; border: none; border-radius: 27px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #5E260B">Fermer</button>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"vue":{"editor":"enum","default":"compte","options":["compte","avant","resume","tout","confirmer","fin"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const vue = this.props.vue || 'compte';
+    const isCompte = vue === 'compte', isAvant = vue === 'avant', isResume = vue === 'resume' || vue === 'tout', isTout = vue === 'tout';
+    const isConfirmer = vue === 'confirmer', isFin = vue === 'fin';
+    const page = isCompte || isResume;
+    const cadre = 'position: relative; width: 390px; ' + (page ? 'min-height: 844px; ' : 'height: 844px; overflow: hidden; ') + 'box-sizing: border-box; background: linear-gradient(180deg, #FFC98A 0%, #FFA36B 42%, #F48A86 100%); font-family: Nunito, system-ui, sans-serif; color: #3B1F14; display: flex; flex-direction: column';
+
+    const familles = [
+      { nom: 'Famille Chardaire', texte: 'Admin · 5 membres', animal: 'vache', couleur: '' },
+      { nom: 'Famille Delatour', texte: 'Admin · tu es le seul à avoir un compte', animal: 'lezard', couleur: 'jaune' },
+    ].map((f, i) => ({ ...f, ligne: 'display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 0; ' + (i ? 'border-top: 2px solid #F1E4D2' : '') }));
+
+    const quitter = [
+      { titre: 'Supprimer mon compte', texte: 'Tu quittes l’appli. Les souvenirs restent à la famille.' },
+      { titre: 'Effacer toutes mes données', texte: 'Aussi les souvenirs qui parlent de toi et ta fiche dans l’arbre.' },
+    ].map((q, i) => ({ ...q, style: 'display: flex; align-items: center; gap: 12px; min-height: 64px; box-sizing: border-box; padding: 10px 18px; text-decoration: none; ' + (i ? 'border-top: 2px solid rgba(138,58,18,0.12)' : '') }));
+
+    const effaceBase = [
+      'Ton compte et ton adresse e-mail',
+      'Tes réponses aux questions et tes rattrapages',
+      'Tes commentaires et tes réactions',
+    ];
+    const efface = isTout ? effaceBase.concat(['Les 34 souvenirs qui parlent de toi', 'Ta fiche dans l’arbre et tes liens de parenté']) : effaceBase;
+    const garde = (isTout ? [] : [
+      'Les 34 souvenirs qui parlent de toi : c’est l’histoire de la famille',
+      'Ta fiche dans l’arbre, comme pour quelqu’un qui n’a pas l’appli',
+    ]).concat([
+      'Les 12 souvenirs que tu as écrits, signés « Ancien membre »',
+      'Les bilans des mois passés, avec « Ancien membre » à ta place',
+    ]);
+
+    const bilanFamilles = [
+      { nom: 'Famille Chardaire', texte: 'Odette est maintenant l’admin. Tu pars, les souvenirs restent.', animal: 'vache', couleur: '' },
+      { nom: 'Famille Delatour', texte: 'Supprimée avec ton compte.', animal: 'lezard', couleur: 'jaune' },
+    ].map((b, i) => ({ ...b, ligne: 'display: flex; align-items: center; gap: 12px; padding: 12px 16px; ' + (i ? 'border-top: 2px solid #F1E4D2' : '') }));
+
+    const titres = { compte: 'Mon compte', avant: 'Supprimer mon compte', resume: 'Supprimer mon compte', tout: 'Effacer mes données', confirmer: 'Supprimer mon compte', fin: '' };
+    const etapes = { avant: '1 / 3', resume: '2 / 3', tout: '2 / 3', confirmer: '3 / 3' };
+    return {
+      cadre, isCompte, isAvant, isResume, isTout, isNiveau1: vue === 'resume', isConfirmer, isFin,
+      avecEntete: !isFin, h1: 'flex: 1; min-width: 0; margin: 0; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: ' + (isCompte ? '25px' : '22px'), titre: titres[vue], etapeOn: !!etapes[vue], etape: etapes[vue] || '',
+      mainStyle: 'display: flex; flex-direction: column; gap: 14px; flex: 1; box-sizing: border-box; padding: ' + (isFin ? '24px 20px 34px' : '6px 16px 28px'),
+      familles, quitter, efface, garde, bilanFamilles,
+    };
+  }
+}
+</script>
+</body>
+</html>

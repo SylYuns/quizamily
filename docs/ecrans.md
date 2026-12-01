@@ -687,3 +687,28 @@ But : revoir le mois et les scores, avec **un petit côté compétition pour don
 **Données** : tout se calcule avec les tables existantes (`question_recipients.result`, `quiz_questions`, `quiz_sessions`, `facts`), plus une colonne `quiz_sessions.revealed_at` à ajouter ; les mois terminés sont **figés le 1er du mois** dans deux tables d'archive (`monthly_person_stats`, `monthly_family_stats`) — détail et règles de calcul dans `data-model.md`.
 
 **À construire côté serveur** : rien n'agrège encore les résultats sur plusieurs questions. Il faut, par famille et par mois : bonnes réponses par joueur (podium, palmarès, « Toi »), questions trouvées par un seul joueur (Coup de maître), souvenirs ajoutés par joueur (Plume d'or), réponses données par joueur (Toujours présent), total de la famille (jauge), et la meilleure série par joueur. Une fonction serveur par écran (ou une vue) plutôt que des calculs dans l'appli ; le mois se calcule sur la **date de révélation** des questions (fuseau Europe/Paris).
+
+## 13. Mon compte : quitter l'appli et effacer ses données (maquetté le 2026-12-01)
+
+Règles : `rgpd.md`, point 3 bis (deux niveaux), et « Arrivée des membres » ci-dessus (délégation obligatoire de l'admin, pas de suppression de la famille sur un coup de tête). Maquettes : `Compte.dc.html` (paramètre `vue`) et ses écrans `MonCompte`, `SupprimerAvant`, `SupprimerResume`, `EffacerTout`, `SupprimerConfirmer`, `CompteSupprime`.
+
+- **Accès** : « Mon compte » dans le **menu de la famille** (au-dessus de « Se déconnecter ») et dans le **menu du choix de famille** (remplace « Mon profil (bientôt) »). Le compte est commun à toutes les familles.
+- **Page « Mon compte »** (`MonCompte`) :
+  - carte d'identité : rond, prénom, adresse e-mail ;
+  - **Mes familles** : une ligne par famille (emblème, nom, « Admin · 5 membres » ou « Admin · tu es le seul à avoir un compte »), avec un bouton **« Quitter »** (**proposé, à confirmer** : quitter une seule famille sans supprimer le compte ; mêmes effets que « Retirer » pour cette famille ; l'admin doit d'abord déléguer, ou la famille est supprimée s'il en est le seul compte) ;
+  - **Mes souvenirs** : « Télécharger mes souvenirs » (ceux qu'on a écrits et ceux qui parlent de soi, dans un fichier ; **format à décider**) — droit d'accès et de portabilité ;
+  - « Se déconnecter » ;
+  - en bas, **« Quitter Quizamily »** : « Supprimer mon compte » (« Tu quittes l'appli. Les souvenirs restent à la famille. ») et « Effacer toutes mes données » (« Aussi les souvenirs qui parlent de toi et ta fiche dans l'arbre. »), en rouge.
+- **Parcours de suppression**, en 3 étapes (pastille « 1 / 3 » dans l'en-tête), le même pour les deux niveaux :
+  1. **« Avant de partir »** (`SupprimerAvant`), seulement si le compte est admin d'au moins une famille. Une carte par famille :
+     - d'autres membres ont un compte → « À faire » et le bouton **« Déléguer l'administration »** (le volet de délégation des Réglages) ; une fois fait, la carte passe à « Odette est maintenant l'admin » ;
+     - il est le seul compte → « Sera supprimée » (« La famille disparaîtra avec toi : l'arbre, les 18 souvenirs et les réponses. ») et **« Télécharger ses souvenirs »** ;
+     - « Continuer » reste grisé tant qu'une délégation manque (« Délègue d'abord l'administration de la famille Chardaire. »).
+  2. **« Ce qui va se passer »** :
+     - **« Supprimer mon compte »** (`SupprimerResume`) : carte **« Effacé »** (compte et adresse e-mail ; réponses et rattrapages ; commentaires et réactions) et carte **« Gardé pour la famille »** (les souvenirs sur toi ; ta fiche dans l'arbre, comme pour quelqu'un qui n'a pas l'appli ; les souvenirs que tu as écrits, signés « Ancien membre » ; les bilans passés, avec « Ancien membre ») ; puis l'interrupteur **« Effacer aussi les 12 souvenirs que j'ai écrits »** (« Dans une petite famille, on peut deviner qui les a écrits. », désactivé par défaut) ; puis le lien « Tu veux aussi effacer les souvenirs sur toi ? Effacer toutes mes données ».
+     - **« Effacer toutes mes données »** (`EffacerTout`) : les souvenirs sur soi et la fiche dans l'arbre (avec ses liens de parenté) passent dans « Effacé » ; même interrupteur ; avertissement « Tes proches perdront les 34 souvenirs qui parlent de toi. Pense à les prévenir, ou télécharge-les d'abord. ».
+     - « Continuer » ou « Annuler, je reste ».
+  3. **Confirmation** (`SupprimerConfirmer`) : « Supprimer ton compte ? C'est définitif : ni toi ni nous ne pourrons le récupérer. », le résumé par famille (« Odette est maintenant l'admin. Tu pars, les souvenirs restent. » / « Supprimée avec ton compte. »), la case **« J'ai compris que c'est définitif »** (le bouton rouge « Supprimer mon compte » ne s'active qu'une fois cochée), « Annuler, je reste ».
+- **Après** (`CompteSupprime`) : « Au revoir, Sylvain. Ton compte est supprimé. Merci pour tous les souvenirs partagés : ils restent dans la famille Chardaire. », bouton « Fermer » → écran de connexion.
+- **À décider** (posé à Sylvain le 2026-12-01) : le bouton « Quitter » une famille ; le format du téléchargement ; une confirmation plus forte que la case à cocher (par exemple un lien de confirmation envoyé par e-mail) ou un délai de grâce (compte effacé au bout de quelques jours, annulable en se reconnectant).
+- **Code** : la logique d'effacement est celle du retrait d'un membre (étape 6 undecies, fonction réutilisable) ; il faut en plus supprimer le compte `auth.users` (fonction serveur avec la clé `service_role`, jamais dans l'appli), ce qui demande d'abord les règles de suppression des clés étrangères vers `auth.users`. Google exige aussi une **page web** pour demander la suppression sans l'appli (`deploiement-test.md`).

@@ -561,6 +561,48 @@
       "x": 2980,
       "y": 24440,
       "title": "Accueil · annonce : administration reprise"
+    },
+    "MonCompte.dc.html": {
+      "h": 860,
+      "w": 390,
+      "x": 1100,
+      "y": 25984,
+      "title": "Mon compte (menu de la famille ou du choix de famille)"
+    },
+    "SupprimerAvant.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 1570,
+      "y": 25984,
+      "title": "Supprimer mon compte · 1. avant de partir (admin)"
+    },
+    "SupprimerResume.dc.html": {
+      "h": 880,
+      "w": 390,
+      "x": 2040,
+      "y": 25984,
+      "title": "Supprimer mon compte · 2. ce qui va se passer"
+    },
+    "EffacerTout.dc.html": {
+      "h": 900,
+      "w": 390,
+      "x": 2510,
+      "y": 25984,
+      "title": "Effacer toutes mes données · 2. ce qui va se passer"
+    },
+    "SupprimerConfirmer.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 2980,
+      "y": 25984,
+      "title": "Supprimer mon compte · 3. confirmation"
+    },
+    "CompteSupprime.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 3450,
+      "y": 25984,
+      "title": "Compte supprimé · au revoir"
     }
   },
   "createdOnFiles": {
@@ -693,6 +735,13 @@
       "text": "B · Arrivée des membres et changement d’admin (accueil)",
       "x": 1100,
       "y": 24140
+    },
+    "titreCompte": {
+      "kind": "title1",
+      "maxW": 2740,
+      "text": "B · Mon compte : quitter l’appli et effacer ses données",
+      "x": 1100,
+      "y": 25684
     }
   },
   "order": [
@@ -775,7 +824,13 @@
     "AccueilMenuMembre.dc.html",
     "AccueilReclamer.dc.html",
     "AccueilAnnonces.dc.html",
-    "AccueilAnnonceReprise.dc.html"
+    "AccueilAnnonceReprise.dc.html",
+    "MonCompte.dc.html",
+    "SupprimerAvant.dc.html",
+    "SupprimerResume.dc.html",
+    "EffacerTout.dc.html",
+    "SupprimerConfirmer.dc.html",
+    "CompteSupprime.dc.html"
   ],
   "pages": [],
   "title": "Quizamily – Pistes chaleureuses"

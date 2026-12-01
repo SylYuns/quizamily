@@ -46,6 +46,8 @@ Il y a **deux niveaux** de demande, dans l'appli (réglages du compte) et par la
 
 Pourquoi c'est cohérent avec le RGPD (à confirmer par le juriste) : ses commentaires, réactions, réponses et les souvenirs sur lui sont ses données personnelles. Les souvenirs qu'il a écrits sur d'autres concernent surtout ces autres, et la famille a un intérêt légitime à les garder. Ce qui le concerne, le lien d'auteur, est effacé.
 
+**Parcours dans l'appli** : maquetté le 2026-12-01, voir `ecrans.md`, écran 13 « Mon compte ».
+
 **Prérequis technique** : les références à `auth.users` (`persons.user_id`, colonnes `created_by`) n'ont pas de règle de suppression. Supprimer un compte échoue donc aujourd'hui dès qu'il a créé quelque chose (voir `roadmap.md`).
 
 ## 4. Ce que l'éditeur doit mettre en place (liste de travail)
