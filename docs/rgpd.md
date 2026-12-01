@@ -57,7 +57,7 @@ Pourquoi c'est cohérent avec le RGPD (à confirmer par le juriste) : ses commen
 5. **Sécurité** (article 32) : règles d'accès par famille (déjà en place), relecture de sécurité, sauvegardes. Vérifier aussi le **lien d'invitation** (voir `roadmap.md`).
 6. **Violation de données** : procédure pour prévenir la CNIL **sous 72 heures** et les personnes concernées si le risque est élevé.
 7. **Durées de conservation** : ce qui arrive aux comptes inactifs et aux familles abandonnées.
-8. **Droits dans l'appli** : export des souvenirs, suppression du compte, suppression de la famille par son créateur.
+8. **Droits dans l'appli** : export des souvenirs, suppression du compte (l'admin délègue d'abord son rôle), suppression de la famille **seulement si l'admin est le seul membre à avoir un compte** — pas de suppression de la famille sans l'accord des autres membres actifs (décidé le 2026-12-01, voir `ecrans.md`, « Arrivée des membres »).
 9. **Mineurs** : en France, un mineur peut consentir seul à partir de **15 ans** pour ce type de service. En dessous, il faut l'accord d'un parent quand la base légale est le consentement. À prévoir si des petits-enfants jeunes s'inscrivent.
 10. **Avant l'ouverture au public** : relecture par un juriste ou un DPO, et analyse d'impact (AIPD) si le juriste l'estime nécessaire, vu le caractère intime des données.
 

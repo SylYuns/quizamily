@@ -70,11 +70,11 @@ a{color:#8A3A12}a:hover{color:#5E260B}
     </sc-if>
 
 
-    <!-- Annonces à toute la famille (2026-12-01), sur le modèle de « Ça discute ! » : une carte par événement, masquable (croix), sinon elle s'efface au bout de 7 jours.
+    <!-- Annonces à toute la famille (2026-12-01), sur le modèle de « Ça discute ! » : une carte par événement ; elle disparaît une fois vue (affichée sur l'accueil, elle ne revient plus à la visite suivante) — décidé le 2026-12-01.
          Arrivée : « Claire a rejoint la famille, invitée par Bernard » → sa fiche dans l'arbre. Une arrivée bizarre se remarque vite : c'est la protection contre un lien qui a fuité.
          Changement d'admin : délégation (« Sylvain lui a passé le rôle ») ou reprise (« Sylvain n'était pas passé depuis 40 jours »). -->
     <sc-if value="{{arriveeOn}}" hint-placeholder-val="{{ false }}">
-      <div style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 60px; padding: 8px 6px 8px 10px; border: 2px solid #FFFFFF; border-radius: 24px; background: #FFF4E8; box-shadow: 0 4px 0 rgba(138,58,18,0.18)">
+      <div style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 60px; padding: 8px 14px 8px 10px; border: 2px solid #FFFFFF; border-radius: 24px; background: #FFF4E8; box-shadow: 0 4px 0 rgba(138,58,18,0.18)">
         <span style="position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; box-sizing: border-box; border: 2px solid #FFFFFF; border-radius: 20px; background: #F4B6C2; color: #6B1F33; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 18px">C
           <span style="position: absolute; right: -6px; bottom: -5px; display: flex; align-items: center; justify-content: center; width: 20px; height: 20px; box-sizing: border-box; border: 2px solid #FFF4E8; border-radius: 10px; background: #3F8F5A; color: #FFFFFF"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg></span>
         </span>
@@ -82,17 +82,15 @@ a{color:#8A3A12}a:hover{color:#5E260B}
           <span style="font-size: 16px; font-weight: 800">Claire a rejoint la famille</span>
           <span style="font-size: 13px; font-weight: 700; color: #6E4A3A">Invitée par Bernard, hier</span>
         </a>
-        <button type="button" aria-label="Masquer" style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border: none; border-radius: 18px; background: transparent; color: #8A3A12; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
     </sc-if>
     <sc-if value="{{passationOn}}" hint-placeholder-val="{{ false }}">
-      <div style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 60px; padding: 8px 6px 8px 10px; border: 2px solid #FFFFFF; border-radius: 24px; background: #FFF4E8; box-shadow: 0 4px 0 rgba(138,58,18,0.18)">
+      <div style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 60px; padding: 8px 14px 8px 10px; border: 2px solid #FFFFFF; border-radius: 24px; background: #FFF4E8; box-shadow: 0 4px 0 rgba(138,58,18,0.18)">
         <span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 20px; background: #8A3A12; color: #FFD66B"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"></circle><path d="M10.7 12.3 20 3M16.5 6.5l3 3M14 9l2 2"></path></svg></span>
         <span style="flex: 1; display: flex; flex-direction: column; min-width: 0">
           <span style="font-size: 16px; font-weight: 800">{{passationTitre}}</span>
           <span style="font-size: 13px; font-weight: 700; color: #6E4A3A">{{passationTexte}}</span>
         </span>
-        <button type="button" aria-label="Masquer" style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 36px; height: 36px; border: none; border-radius: 18px; background: transparent; color: #8A3A12; cursor: pointer"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
       </div>
     </sc-if>
 

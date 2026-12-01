@@ -16,7 +16,8 @@ body{margin:0}
 </helmet>
 <!-- Réglages de la famille (étape 6 undecies, maquetté le 2026-12-01). Réservé à l'admin, ouvert depuis le menu de la famille.
      vue A : une seule page en sections (tout visible en défilant).
-     vue B : une page de rubriques ; « membres » et « inviter » sont ses sous-pages.
+     vue B : une page de rubriques ; « membres » et « inviter » sont ses sous-pages. **Piste B retenue le 2026-12-01** (A jugée trop chargée).
+     « Supprimer la famille » retiré le 2026-12-01 : l'admin ne peut pas supprimer la famille tant que d'autres membres ont un compte.
      La question d'entrée est mise de côté (2026-12-01) : pas de section pour elle. -->
 <div style="{{cadre}}">
 
@@ -245,7 +246,7 @@ class Component extends DCLogic {
       titre: vue === 'membres' ? 'Membres' : vue === 'inviter' ? 'Invitations' : 'Réglages de la famille',
       showInviter: isA || vue === 'inviter',
       showMembres: isA || vue === 'membres',
-      showSupprimer: isA || isB,
+      showSupprimer: false, // retiré le 2026-12-01 : pas de suppression de la famille sur un coup de tête (voir ecrans.md)
       lienActif: this.props.lien !== 'expire', lienExpire: this.props.lien === 'expire',
       quiInvite, membres, rubriques,
     };

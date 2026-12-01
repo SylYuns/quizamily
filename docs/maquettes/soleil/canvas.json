@@ -483,14 +483,14 @@
       "w": 390,
       "x": 1100,
       "y": 22400,
-      "title": "Réglages · A « Une seule page » : tout en sections (page entière)"
+      "title": "Réglages · A « Une seule page » (non retenue, trop chargée)"
     },
     "ReglagesB.dc.html": {
       "h": 844,
       "w": 390,
       "x": 1570,
       "y": 22400,
-      "title": "Réglages · B « Rubriques » : une ligne par sujet"
+      "title": "Réglages · B « Rubriques » (retenue) : une ligne par sujet"
     },
     "ReglagesBMembres.dc.html": {
       "h": 844,
@@ -683,7 +683,7 @@
     "titreReglages": {
       "kind": "title1",
       "maxW": 3210,
-      "text": "B · Réglages de la famille (admin) : 2 pistes, retirer, déléguer",
+      "text": "B · Réglages de la famille (admin) : piste B retenue, retirer, déléguer",
       "x": 1100,
       "y": 22100
     },
