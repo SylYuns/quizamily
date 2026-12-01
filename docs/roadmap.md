@@ -33,7 +33,7 @@ Spécifications : `ecrans.md` (écrans 1 à 3, 5, 7, 8, 12, 12 bis, « Règles c
 
 ## À faire sur l'ordinateur avec Supabase
 
-### Changer de région Supabase : Irlande → Paris (préparé le 2026-12-01, **pas encore décidé ni fait**)
+### Changer de région Supabase : Irlande → Paris (préparé le 2026-12-01, **décidé le même jour : première étape de Claude Code**, lot 0 du brief ; pas encore fait)
 
 Le projet est en `eu-west-1` (Irlande). Une région **ne se change pas** : il faut **créer un nouveau projet** en `eu-west-3` (West EU, Paris) et y basculer ([guide Supabase](https://supabase.com/docs/guides/troubleshooting/change-project-region-eWJo5Z)). Comme il n'y a que des **données de test**, on repart d'une base vide plutôt que de copier les données ; c'est le bon moment, avant les vrais testeurs.
 

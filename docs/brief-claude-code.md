@@ -26,6 +26,12 @@
 
 ## 2. Programme, en lots
 
+**Lot 0 : passer le projet Supabase de l'Irlande à Paris** (décidé par Sylvain le 2026-12-01 : **première étape**). Le projet est en `eu-west-1` (Irlande) ; une région ne se change pas, il faut un **nouveau projet en `eu-west-3` (Paris)**. On repart d'une base vide : il n'y a que des données de test. Procédure complète : `roadmap.md`, « À faire sur l'ordinateur avec Supabase » → « Changer de région Supabase ».
+- **Sylvain** crée d'abord le projet dans le tableau de bord (région West EU, Paris) et te donne sa référence ; **ne rien commencer avant**.
+- Puis : lier le projet, appliquer toutes les migrations (vérifier que les tâches planifiées pg_cron existent), déployer `create-quiz-session` et ses secrets, recharger les données de référence, recopier les réglages d'authentification (URL du site et de redirection, modèles d'e-mails, Resend), mettre à jour le `.env` (clé `service_role` jamais dans le dépôt), **recréer la famille de test durable** avec `scripts/test-login.mjs`.
+- Vérifier (`tsc`, tests, un passage à l'écran rapide), puis noter dans la roadmap la nouvelle région et ce qui a été vérifié. L'ancien projet est mis en pause, pas supprimé tout de suite.
+- Pourquoi : la page « Confidentialité » et l'écran de création de famille diront « hébergées en France » (textes de Sylvain, `ecrans.md`, écran 14) ; il faut que ce soit vrai.
+
 **Lot A : arrivée des membres et changement d'admin (étape 6 undecies)**. C'est le gros morceau.
 
 1. **Migration**, à faire avant tout écran :
@@ -63,12 +69,14 @@
 
 **Lot C : rattrapage, avertissement en entrant dans l'arbre ou le bilan** (reporté à l'étape 6 nonies). Maquette `ArbreRattrapage.dc.html`. Spécification dans `ecrans.md`, « Arriver en cours de route ».
 
-**Ensuite, après ce programme** : **étape 6 duodecies, « Mon compte »** (quitter une famille, supprimer son compte, effacer ses données, délai de 7 jours restaurable). Elle est conçue et maquettée : `ecrans.md`, écran 13, et roadmap, étape 6 duodecies. Ce qu'on a décidé, pourquoi, et la solution technique proposée y sont détaillés. À lire dès maintenant pour bien concevoir la fonction d'effacement du lot A.
+**Ensuite, après ce programme** (conçu et maquetté le 2026-12-01, pas encore à coder) :
+- **étape 6 duodecies, « Mon compte »** (quitter une famille, supprimer son compte, effacer ses données, délai de 7 jours restaurable) : `ecrans.md`, écran 13, et roadmap, étape 6 duodecies. Ce qu'on a décidé, pourquoi, et la solution technique proposée y sont détaillés. **À lire dès maintenant** pour bien concevoir la fonction d'effacement du lot A ;
+- **étape 6 terdecies, « Confiance »** (messages rassurants aux textes de Sylvain, page « Confidentialité », signaler un souvenir avec ses règles de remontée, suppression de son propre souvenir même révélé) : `ecrans.md`, écran 14, et roadmap, étape 6 terdecies.
 
 **Plus tard, pas dans ce programme** :
 - les communes françaises (report volontaire, à cause des homonymes) ;
 - la liste des films et des personnalités depuis Wikidata ;
-- la suppression du compte et le reste de la sécurité et du RGPD.
+- le reste de la sécurité et du RGPD (politique de confidentialité complète, registre, juriste, page web de suppression pour Google).
 
 **À faire par Sylvain, pas par Claude Code** : un passage sur un **vrai téléphone**. Il doit vérifier le glissement du doigt entre les cartes, et le filtre « Nouveaux commentaires » de l'Historique.
 
@@ -92,4 +100,4 @@
 
 ## 5. Message à coller à Claude Code pour démarrer
 
-> Bonjour ! Mets-toi à jour du GitHub, puis lis `docs/brief-claude-code.md` en entier (il a été réécrit le 1er décembre) et les documents qu'il cite. Avant d'écrire du code, fais-moi un plan : les étapes, les migrations, comment tu représentes « Ancien membre » quand on retire quelqu'un, comment ta fonction d'effacement prépare la « corbeille » de 7 jours de l'étape suivante (6 duodecies), et surtout **comment tu vas regrouper et optimiser les tests** (comptes de test en plus, vérifications SQL, un seul passage à l'écran par lot). Attends mon accord avant de commencer.
+> Bonjour ! Mets-toi à jour du GitHub, puis lis `docs/brief-claude-code.md` en entier (il a été réécrit le 1er décembre) et les documents qu'il cite. **Première étape : le passage du projet Supabase à Paris (lot 0)** ; dis-moi quand tu es prêt et je crée le nouveau projet. Avant d'écrire du code, fais-moi un plan : les étapes, les migrations, comment tu représentes « Ancien membre » quand on retire quelqu'un, comment ta fonction d'effacement prépare la « corbeille » de 7 jours de l'étape suivante (6 duodecies), et surtout **comment tu vas regrouper et optimiser les tests** (comptes de test en plus, vérifications SQL, un seul passage à l'écran par lot). Attends mon accord avant de commencer.
