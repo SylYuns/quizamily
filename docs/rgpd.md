@@ -50,6 +50,18 @@ Pourquoi c'est cohérent avec le RGPD (à confirmer par le juriste) : ses commen
 
 **Prérequis technique** : les références à `auth.users` (`persons.user_id`, colonnes `created_by`) n'ont pas de règle de suppression. Supprimer un compte échoue donc aujourd'hui dès qu'il a créé quelque chose (voir `roadmap.md`).
 
+## 3 ter. Un délai de grâce avant l'effacement ? (recherche du 2026-12-01)
+
+Question de Sylvain : a-t-on le droit de garder les données quelques jours après une demande d'effacement, pour laisser à la personne le temps de changer d'avis ?
+
+- **Ce que disent les textes** : l'article 17 demande d'effacer « **dans les meilleurs délais** » ; l'article 12.3 fixe un délai de réponse d'**un mois** à compter de la demande, prolongeable de deux mois pour des demandes complexes ou nombreuses, à condition de prévenir la personne dans le premier mois.
+- **Aucun texte, ni la CNIL, ni le CEPD** (rapport de l'action coordonnée 2025 sur le droit à l'effacement) **ne parlent d'un délai de grâce**, ni pour l'interdire ni pour l'autoriser. Le CEPD critique en revanche les services qui « suppriment » le compte visible tout en gardant les données en interne : un délai de grâce doit donc **toujours se terminer par un vrai effacement**.
+- **Google Play** demande de supprimer les données liées au compte et de traiter la demande « dans un délai raisonnablement court », en disant à l'utilisateur à quoi s'attendre.
+- **Conclusion (à faire confirmer par le juriste)** : un délai de grâce **court** paraît défendable s'il est **nettement sous le mois** (par exemple 7 jours), **annoncé clairement** au moment de la demande, **annulable** par la personne seule, et suivi d'un **effacement automatique** sans action de quiconque. Pendant ce délai, les données ne servent à rien d'autre.
+- **Sauvegardes** : les données effacées survivent dans les sauvegardes jusqu'à leur rotation ; il faut une rotation **courte et documentée**, et, en cas de restauration, ré-effacer les comptes supprimés entre-temps.
+
+Sources : [article 17 et article 12.3 commentés](https://www.donneespersonnelles.fr/droit-effacement-rgpd), [CNIL, bilan de l'action coordonnée sur le droit à l'effacement](https://www.cnil.fr/fr/node/168190), [rapport du CEPD, 2025](https://www.edpb.europa.eu/system/files/2026-02/edpb_cef-report_2025_right-to-erasure_en.pdf), [Google Play, exigences de suppression de compte](https://support.google.com/googleplay/android-developer/answer/13327111?hl=fr).
+
 ## 4. Ce que l'éditeur doit mettre en place (liste de travail)
 
 1. **Politique de confidentialité**, en mots simples : quelles données, pourquoi, combien de temps, où, qui y a accès, droits et contact.
