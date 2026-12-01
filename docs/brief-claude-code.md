@@ -1,82 +1,84 @@
-# Brief pour Claude Code — reprise du code après la conception du 24 au 26 novembre 2026
+# Brief pour Claude Code — reprise du code après la conception du 1er décembre 2026
 
-Écrit le 2026-11-26 par Claude (conception), pour Claude Code (code, sur l'ordinateur de Sylvain relié à Supabase).
+Écrit le 2026-12-01 par Claude (conception), pour Claude Code (code, sur l'ordinateur de Sylvain relié à Supabase). Remplace le brief du 2026-11-26, dont tout le programme a été fait les 26 et 30 novembre (voir le récapitulatif en haut de `docs/roadmap.md`).
 
-## 0. Avant de coder : prendre en compte tout le travail, pour optimiser les tests
+## 0. Avant de coder : planifier les tests une fois pour toutes
 
-**Demande explicite de Sylvain** : les tests sont souvent ce qui prend le plus de temps et de calcul. Il faut donc d'abord **lire et comprendre l'ensemble du travail à faire** (sections 1 et 3), puis **planifier les tests une fois pour toutes** avant d'écrire la première ligne :
+**Demande explicite de Sylvain** : les tests sont souvent ce qui prend le plus de temps et de calcul. Lire d'abord **tout** le programme (sections 1 et 2), puis planifier les tests avant d'écrire la première ligne :
 
-- **Regrouper les vérifications à l'écran.** Coder plusieurs étapes proches, puis faire **un seul passage de vérification** qui les couvre toutes. Exemple : la forme de la réponse et le calendrier se vérifient dans le même parcours « Ajouter un souvenir → Répondre → Révélation ».
-- **Préparer une seule fois les données de test**, puis les réutiliser : une famille de test durable, avec 4 ou 5 comptes créés par le script `test-login` (section 2). Pas de nouvelle famille jetable à chaque étape.
-- **Préférer les vérifications automatiques et bon marché** : `npx tsc --noEmit`, `npx expo lint`, et des **tests unitaires sur la logique pure**. Candidats : la normalisation des réponses libres, la préposition des pays, l'accord au féminin, le choix de la forme de la réponse. Garder le navigateur pour ce qui ne peut se vérifier qu'à l'œil.
-- **Vérifier côté serveur par des requêtes SQL** plutôt qu'en cliquant, quand c'est possible : règles d'accès, fonctions `security definer`, migrations.
-- **Écrire la liste des cas à vérifier avant de coder** (dans la roadmap, sous l'étape), puis les cocher. Ce qui n'a pas pu être vérifié est noté « pas vérifié », comme jusqu'ici.
+- **Réutiliser la famille de test durable** (`test-suzanne`, `test-luc`, `test-claire`, script `scripts/test-login.mjs`). Le lot A a besoin d'**un ou deux comptes de plus** : un intrus à « retirer et bloquer », un nouveau venu pour tester la réclamation de l'administration. Les créer avec le même script, et les garder.
+- **Vérifier côté serveur par des requêtes SQL** tout ce qui peut l'être : règles d'accès, fonctions `security definer`, expiration des liens, blocage, règles de « Réclamer l'administration » (en modifiant les dates `last_seen_at` / `joined_at` des comptes de test plutôt qu'en attendant 40 jours).
+- **Préférer les vérifications automatiques** : `npx tsc --noEmit`, `npx expo lint`, tests unitaires sur la logique pure (par exemple : qui a le droit de réclamer, calcul du temps restant d'un lien).
+- **Un seul passage de vérification à l'écran par lot**, avec la liste des cas écrite d'avance dans la roadmap, sous l'étape, puis cochée. Ce qui n'a pas pu être vérifié est noté « pas vérifié ».
 
 ## 1. À lire en premier
 
-1. `docs/roadmap.md` : le **récapitulatif en haut** (« Conçu du 2026-11-24 au 2026-11-26 ») donne l'ordre des chantiers, et les étapes 6 quater à 6 decies, plus l'étape 0, donnent le détail.
-2. `docs/ecrans.md` :
-   - « Règles communes » (en-tête avec l'emblème) ;
-   - les écrans 1, 2 et 3 (arrivée) et 5 (forme de la réponse) ;
-   - l'écran 7 (validation des réponses identiques) ;
-   - l'écran 8 (réactions et discussion, « N'ont pas répondu » sans « compté faux ») ;
-   - les écrans 12 (Historique) et 12 bis (Bilan du mois) ;
-   - « Arriver en cours de route ».
-3. `docs/data-model.md` : toutes les lignes marquées **« À AJOUTER »** et les notes de conception datées du 24 au 26 novembre.
-4. `docs/design.md` : la charte « Coucher de soleil », l'emblème, l'arrivée, le choix de famille, l'Historique.
-5. `docs/question-templates.toml` : l'en-tête (`formes`, `text_neutre`, `slot_options`) et les nouveaux modèles.
-6. `docs/rgpd.md` (point 3 bis : suppression du compte) et `docs/deploiement-test.md` : du contexte, pas pour demain.
-7. Les maquettes : `docs/maquettes/soleil/*.dc.html`, et `docs/maquettes/LISEZMOI.md` pour savoir quel fichier va avec quel écran. Elles se lisent comme du HTML : styles en ligne, données d'exemple dans le `<script>` en bas. `support.js` est absent, c'est normal. Les valeurs de style (couleurs, tailles, arrondis) sont à reprendre telles quelles.
+1. `docs/roadmap.md` : le récapitulatif en haut, l'étape **6 undecies**, et « Points à décider » (dont la question d'entrée, **mise de côté**).
+2. `docs/ecrans.md`, « Règles communes », **« Arrivée des membres : invitations, réglages de l'admin, retrait »** : tout le lot A y est spécifié, y compris « Changer d'admin », le sort des contributions d'un membre retiré et la description des maquettes.
+3. `docs/data-model.md` : les lignes **« À AJOUTER »** du 2026-11-26 et du 2026-12-01 (`families.admin_user_id`, `invite_policy`, `family_bans`, `persons.last_seen_at`, `admin_change_events`, alerte d'arrivée). **Ne pas créer** `entry_question` / `entry_answer` (mises de côté).
+4. `docs/rgpd.md`, point 3 bis : ce que « Supprimer mon compte » supprime ou garde. « Retirer » un membre suit les mêmes règles.
+5. Les maquettes, dans `docs/maquettes/soleil/` (index : `docs/maquettes/LISEZMOI.md`) :
+   - Réglages, **piste B retenue** : `ReglagesB`, `ReglagesBMembres`, `ReglagesBInviter`. `ReglagesA` n'est **pas retenue**, mais sa carte « Administration » donne le contenu de la sous-page Administration, qui n'a pas de maquette à elle.
+   - Volets : `ReglagesRetirer`, `ReglagesDeleguer`, `ReglagesDeleguerConfirmer` (composant `ReglagesVolet`).
+   - Accueil : `AccueilMenu` (lien « Réglages de la famille » pour l'admin), `AccueilMenuMembre`, `AccueilInviter`, `AccueilReclamer` (composant `AccueilVolet`), `AccueilAnnonces`, `AccueilAnnonceReprise`. Les nouveaux paramètres de `AccueilEmbleme` sont `role`, `invitation`, `reclamer`, `arrivee` et `passation`.
+   - Reprendre telles quelles les valeurs de style (couleurs, tailles, arrondis). `support.js` est absent, c'est normal.
 
-## 2. Programme de demain (sans nom de domaine)
+## 2. Programme, en lots
 
-Sylvain n'aura **pas de nom de domaine** demain : ni Resend ni le déploiement web pour les testeurs ne sont possibles. Le programme est **organisé en lots**, avec **un passage de vérification à l'écran par lot** :
+**Lot A : arrivée des membres et changement d'admin (étape 6 undecies)**. C'est le gros morceau.
 
-**Lot A : prérequis des tests**
-1. **Étape 0 : `scripts/test-login.mjs`**, la connexion de test sans e-mail (spécification dans la roadmap, « Étape 0 »). Créer ensuite la famille de test durable : 4 ou 5 comptes, des personnes centrales, quelques souvenirs.
+1. **Migration**, à faire avant tout écran :
+   - `families.admin_user_id`, rempli avec `created_by` pour les familles existantes. **Tout ce qui est réservé au créateur passe à l'admin** : la règle de mise à jour de `families` (emblème, migration `20261126120000_family_emblem.sql`), les invitations, les réglages et le retrait des membres. `created_by` reste le créateur historique.
+   - `families.invite_policy` : `'admin_only'` par défaut, ou `'all_members'`.
+   - Invitations : `expires_at` toujours rempli, à 48 h. « Générer un nouveau lien » fait expirer l'ancien. Les liens existants sans date reçoivent une date d'expiration.
+   - `family_bans` : `join_family_with_invite` et `claim_person_with_invite` refusent un compte bloqué, et un lien expiré.
+   - `persons.last_seen_at` : mis à jour quand le compte ouvre l'appli sur cette famille, au plus une fois par heure.
+   - `admin_change_events`, et de quoi afficher l'arrivée d'un membre (`persons.joined_at` + qui a invité).
+   - La **lecture des annonces** par compte, sur le modèle de « Ça discute ! » : une annonce affichée sur l'accueil **ne revient plus** à la visite suivante.
+2. **Fonctions serveur** (`security definer`, avec vérification des droits à l'intérieur) :
+   - créer ou renouveler le lien, selon `invite_policy` ;
+   - changer `invite_policy` (admin seulement) ;
+   - **retirer** un membre, en deux modes (voir le point suivant) ;
+   - **déléguer** (admin → un autre membre qui a un compte, immédiat) ;
+   - **réclamer l'administration** : possible si l'admin n'a pas ouvert l'appli depuis 40 jours, et seulement pour un membre arrivé **avant la dernière visite de l'admin**. Si aucun membre ne remplit cette condition, c'est ouvert à tous. Le premier qui réclame l'emporte.
+   - Chaque changement d'admin écrit un `admin_change_events`.
+3. **Retirer un membre** : les règles viennent de `ecrans.md`, et la plomberie est la même que pour la future suppression de compte.
+   - **« Retirer »** (un vrai membre) : ses réponses, rattrapages, commentaires et réactions sont supprimés. Les souvenirs qu'il a écrits restent, avec **« Ancien membre »** comme auteur. Dans les bilans figés, son nom devient « Ancien membre ». Il peut revenir avec un nouveau lien.
+   - **« Retirer et bloquer »** (un intrus) : **tout est effacé**, souvenirs écrits compris, et il est inscrit dans `family_bans`. Un nouveau lien remplace l'ancien.
+   - Dans les deux cas, un profil qu'il avait réclamé redevient « sans compte ».
+   - **Écrire cette logique dans une fonction réutilisable** : « Supprimer mon compte » s'en servira plus tard.
+   - **Attention** : les clés étrangères vers `auth.users` n'ont pas de règle de suppression. Étudier d'abord comment représenter « Ancien membre » (colonne d'auteur rendue vide ? personne fictive ?) et **proposer la solution à Sylvain avant de la coder** si ce n'est pas évident.
+4. **Écrans** :
+   - **Réglages de la famille (piste B)** : en-tête, puis 4 rubriques. « Emblème et nom » mène à l'écran de personnalisation existant. Les autres : Invitations, Membres, Administration.
+   - Les volets Retirer et Déléguer (deux étapes).
+   - **Menu de la famille** : pour l'admin, « Réglages de la famille » sous le nom. Pour un membre, « Admin : Sylvain », l'encadré « Seul Sylvain peut inviter… » si besoin, et l'encadré « Réclamer l'administration » quand c'est permis, suivi de sa confirmation.
+   - **Inviter** devient un volet (lien, temps restant, Partager, Copier, Générer un nouveau lien) au lieu de copier le lien directement.
+   - **Annonces sur l'accueil** : arrivée d'un membre (toucher → sa fiche dans l'arbre), et nouvel admin, par délégation ou par reprise.
+5. **Hors de ce lot**, mais à garder en tête :
+   - **l'admin ne peut pas supprimer la famille** : aucun bouton pour ça ;
+   - « Supprimer mon compte » (avec délégation obligatoire pour l'admin, ou suppression de la famille s'il est le seul compte) fait partie du chantier sécurité et RGPD, plus tard.
 
-**Lot B : les écrans déjà codés passent aux nouvelles maquettes** (c'est la priorité de Sylvain : les changements d'écrans)
-2. **Étape 6 quinquies : emblème de la famille et nouvel en-tête sur tous les écrans d'une famille** : accueil (titre = nom de la famille), arbre (emblème à droite de « Modifier »), ajouter un souvenir, répondre, révélation, valider, mes faits, archives tant qu'elles existent. Viennent avec :
-   - le menu de la famille ;
-   - le choix de l'emblème à la création (étape 1 de `FamilleEmbleme.dc.html`) ;
-   - les symboles recolorables (vache, lézard, chien dans `Logo.dc.html`) ;
-   - les colonnes de `families`, avec la modification réservée au créateur.
+**Lot B : intro animée de la connexion** (reportée à l'étape 6 sexies). Maquette `ConnexionIntro.dc.html` (générée par `ConnexionIntro.gen.py`, boucle de 16 s sur le canvas). Chronologie et règles dans `ecrans.md`, écran 1 : elle ne joue qu'une fois, et un double toucher la passe.
 
-   Maquettes : `AccueilEmbleme`, `AccueilMenu`, `Fait`, `Revelation`, `FamilleEmbleme`, `Embleme`, `Logo`. Le bandeau partagé `src/components/family-header.tsx` est le point de départ.
-3. **Retouches rapides sur les écrans existants** :
-   - révélation : « N'ont pas répondu » **sans « compté faux »** ;
-   - alerte de réserve sur l'accueil : « Plus que 3 questions en réserve. Et si tu passais voir Mamie ? » ;
-   - accueil : le **bouton « Bilan du mois »** pleine largeur sous « Ajouter un souvenir ». Il peut mener provisoirement à une page vide si le bilan n'est pas encore codé, ou attendre le lot suivant : au choix, en le disant.
+**Lot C : rattrapage, avertissement en entrant dans l'arbre ou le bilan** (reporté à l'étape 6 nonies). Maquette `ArbreRattrapage.dc.html`. Spécification dans `ecrans.md`, « Arriver en cours de route ».
 
-**Lot C : forme de la réponse**
-4. **Réparer le calendrier** (type `date`), signalé comme ne fonctionnant pas.
-5. **Étape 6 quater : forme de la réponse** au choix de l'auteur : catalogue, migration, choix dans la tuile, `submit_answer`, préposition des pays, liste des communes. Maquettes `FaitForme*`.
-6. **Étape 6 decies : décisions de validation appliquées aux réponses identiques.** C'est petit et côté serveur. Vérifier d'abord la normalisation actuelle (`20261109200000_validate_free_text_answers.sql`).
+**Plus tard, pas dans ce programme** :
+- les communes françaises (report volontaire, à cause des homonymes) ;
+- la liste des films et des personnalités depuis Wikidata ;
+- la suppression du compte et le reste de la sécurité et du RGPD.
 
-**S'il reste du temps** : commencer l'**étape 6 sexies, parcours d'arrivée**, par la connexion (`ConnexionB.dc.html`) et son intro animée (`ConnexionIntro.dc.html`, chronologie dans `ecrans.md`, écran 1).
+**À faire par Sylvain, pas par Claude Code** : un passage sur un **vrai téléphone**. Il doit vérifier le glissement du doigt entre les cartes, et le filtre « Nouveaux commentaires » de l'Historique.
 
-Les autres écrans redessinés suivent dans les jours d'après (section 3) :
-- le reste de l'arrivée : rejoindre, créer, choix de famille ;
-- le Bilan du mois et l'Historique ;
-- les réactions et la discussion ;
-- le rattrapage.
+## 3. Pièges connus
 
-## 3. Ensuite, dans l'ordre (voir le récapitulatif de la roadmap)
-
-6 sexies : parcours d'arrivée (connexion avec l'intro animée, rejoindre, créer, choix de famille) → Bilan du mois et Historique (`revealed_at`, tables d'archive) → 6 septies : réactions et discussion → 6 octies : nouvelles questions du catalogue → 6 undecies : arrivée des membres (lien qui expire en 48 h, réglages de l'admin « Qui peut inviter ? » et « Question d'entrée », alerte, retrait et blocage ; **pas de validation par l'admin**) → 6 nonies : arriver en cours de route.
-
-Avant d'ouvrir l'appli au-delà des testeurs : sécurité et RGPD (`rgpd.md`), y compris **la suppression du compte à deux niveaux** et **les clés étrangères vers `auth.users` sans règle de suppression**.
-
-## 4. Pièges connus
-
-- Le **calendrier** (type `date`) ne fonctionne pas.
-- **Les éléments choisis** n'existent dans le code que pour `<pays>` : `slot_options` (diplômes) demande de généraliser le mécanisme.
-- **Normalisation des réponses libres** : une seule fonction, partagée entre la validation automatique, le regroupement à valider, l'application aux réponses identiques et les rattrapages. Elle ignore les majuscules, les accents, les espaces, la ponctuation et les articles en tête, mais **pas les fautes de frappe**.
-- **Les clés étrangères vers `auth.users`** n'ont pas de règle de suppression : le `--delete` du script de test échouera sur un compte qui a créé quelque chose. C'est attendu, il faut l'expliquer.
 - **La famille active** est explicite dans chaque lien (`src/lib/my-family.ts`) : ne pas réintroduire de requête qui devine la famille.
-- Le texte des alertes de réserve devient « Plus que 3 questions en réserve. Et si tu passais voir Mamie ? ». Aucune mention de score dans les textes du rattrapage.
+- **Créateur ≠ admin** désormais. Chercher tous les `created_by = auth.uid()` sur `families`, dans les migrations comme dans le code (par exemple le menu, où « Personnaliser l'emblème » était réservé au créateur). Décider pour chacun s'il devient « admin ».
+- **Normalisation des réponses libres** : une seule fonction, partagée, à ne pas dupliquer.
+- **Les clés étrangères vers `auth.users`** n'ont pas de règle de suppression (voir le lot A, point 3).
+- **La question d'entrée est mise de côté** : ni colonnes, ni écran, ni étape dans « Rejoindre ».
+- **Les tâches planifiées** sont désactivées pendant la phase de test (roadmap). La reprise d'administration ne doit pas dépendre d'une tâche planifiée : la règle des 40 jours se calcule au moment où on ouvre le menu.
 
-## 5. Règles de travail
+## 4. Règles de travail
 
 - **Une étape = un commit** (ou quelques-uns), avec les lignes d'attribution habituelles.
 - **Mettre à jour la doc à chaque étape** :
@@ -85,6 +87,6 @@ Avant d'ouvrir l'appli au-delà des testeurs : sécurité et RGPD (`rgpd.md`), y
 - **Ne pas trancher seul une question de conception** : la noter dans « Points à décider » et la poser à Sylvain.
 - **La clé `service_role`** reste dans le `.env` local : jamais dans l'appli, jamais dans le dépôt.
 
-## 6. Message à coller à Claude Code pour démarrer
+## 5. Message à coller à Claude Code pour démarrer
 
-> Bonjour ! Mets-toi à jour du GitHub, puis lis `docs/brief-claude-code.md` en entier et les documents qu'il cite. Avant d'écrire du code, fais-moi un plan pour la journée : les étapes, les migrations, et surtout **comment tu vas regrouper et optimiser les tests** (données de test communes, vérifications automatiques, un seul passage à l'écran par groupe d'étapes). Attends mon accord avant de commencer.
+> Bonjour ! Mets-toi à jour du GitHub, puis lis `docs/brief-claude-code.md` en entier (il a été réécrit le 1er décembre) et les documents qu'il cite. Avant d'écrire du code, fais-moi un plan : les étapes, les migrations, comment tu représentes « Ancien membre » quand on retire quelqu'un, et surtout **comment tu vas regrouper et optimiser les tests** (comptes de test en plus, vérifications SQL, un seul passage à l'écran par lot). Attends mon accord avant de commencer.
