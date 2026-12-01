@@ -105,6 +105,32 @@ a{color:#8A3A12}a:hover{color:#5E260B}
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A33A2A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0"><path d="M9 6l6 6-6 6"></path></svg>
       </a>
     </sc-if>
+    <sc-if value="{{gardeOn}}" hint-placeholder-val="{{ false }}">
+      <!-- Pour le membre qui a signalé (2026-12-01) : l'admin a gardé le souvenir → il peut faire remonter à l'équipe Quizamily (anonymat préservé). -->
+      <div style="display: flex; flex-direction: column; gap: 10px; box-sizing: border-box; padding: 12px 14px 14px; border: 2px solid #FFFFFF; border-radius: 24px; background: #FFF4E8; box-shadow: 0 4px 0 rgba(138,58,18,0.18)">
+        <span style="display: flex; align-items: center; gap: 12px">
+          <span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 20px; background: #FDE3D3; color: #A33A2A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"></path></svg></span>
+          <span style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+            <span style="font-size: 16px; font-weight: 800">L’admin a gardé le souvenir que tu as signalé</span>
+            <span style="font-size: 13px; font-weight: 700; color: #6E4A3A">Sur Marie · l’avion en 1972</span>
+          </span>
+        </span>
+        <span style="display: flex; gap: 8px">
+          <button type="button" style="flex: 1; min-height: 42px; border: none; border-radius: 21px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 14px; font-weight: 800; cursor: pointer; box-shadow: 0 3px 0 #5E260B">Demander à l’équipe Quizamily</button>
+          <button type="button" style="min-height: 42px; padding: 0 14px; border: 2px solid #D9BFA0; border-radius: 21px; background: transparent; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 14px; font-weight: 800; cursor: pointer">C’est bon</button>
+        </span>
+      </div>
+    </sc-if>
+    <sc-if value="{{retireOn}}" hint-placeholder-val="{{ false }}">
+      <!-- Pour l'auteur (2026-12-01) : son souvenir a été retiré ; il connaît la raison, pas qui a signalé. Disparaît une fois vue. -->
+      <div style="display: flex; align-items: center; gap: 12px; box-sizing: border-box; min-height: 60px; padding: 8px 14px 8px 10px; border: 2px solid #FFFFFF; border-radius: 24px; background: #FFF4E8; box-shadow: 0 4px 0 rgba(138,58,18,0.18)">
+        <span style="display: flex; align-items: center; justify-content: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 20px; background: #FDE3D3; color: #A33A2A"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"></path></svg></span>
+        <span style="flex: 1; display: flex; flex-direction: column; min-width: 0">
+          <span style="font-size: 16px; font-weight: 800">Ton souvenir sur Marie a été retiré</span>
+          <span style="font-size: 13px; font-weight: 700; color: #6E4A3A">Raison du signalement&nbsp;: trop intime</span>
+        </span>
+      </div>
+    </sc-if>
     <section style="position: relative; display: flex; align-items: center; gap: 18px; box-sizing: border-box; padding: 16px 18px; border-radius: 32px; background: #FFD9DC; box-shadow: 0 7px 0 rgba(138,58,18,0.22)">
       <div style="position: relative; z-index: 2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; flex-shrink: 0">
         <button type="button" aria-label="Voir Odette dans l’arbre" title="Odette" style="position: relative; display: flex; align-items: center; justify-content: center; width: 58px; height: 58px; padding: 0; border: 3px solid #FFFFFF; border-radius: 29px; background: #F7A06A; color: #4A1E06; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 24px; box-sizing: border-box; cursor: pointer; box-shadow: 0 3px 0 rgba(138,58,18,0.18)">O</button>
@@ -226,7 +252,7 @@ a{color:#8A3A12}a:hover{color:#5E260B}
   </sc-if>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"etat":{"editor":"enum","default":"question","options":["question","repondu"]},"menu":{"editor":"boolean","default":false},"discussion":{"editor":"enum","default":"","options":["","une","plusieurs"]},"role":{"editor":"enum","default":"admin","options":["admin","membre"]},"invitation":{"editor":"enum","default":"admin","options":["admin","tous"]},"reclamer":{"editor":"boolean","default":false},"arrivee":{"editor":"boolean","default":false},"passation":{"editor":"enum","default":"","options":["","delegation","reprise"]},"signalement":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"etat":{"editor":"enum","default":"question","options":["question","repondu"]},"menu":{"editor":"boolean","default":false},"discussion":{"editor":"enum","default":"","options":["","une","plusieurs"]},"role":{"editor":"enum","default":"admin","options":["admin","membre"]},"invitation":{"editor":"enum","default":"admin","options":["admin","tous"]},"reclamer":{"editor":"boolean","default":false},"arrivee":{"editor":"boolean","default":false},"passation":{"editor":"enum","default":"","options":["","delegation","reprise"]},"signalement":{"editor":"boolean","default":false},"garde":{"editor":"boolean","default":false},"retire":{"editor":"boolean","default":false},"$preview":{"width":390,"height":844}}'>
 class Component extends DCLogic {
   renderVals() {
     const etat = this.props.etat ?? 'question';
@@ -244,6 +270,7 @@ class Component extends DCLogic {
       arriveeOn: b(this.props.arrivee),
       passationOn: !!pa,
       signalementOn: !membre && b(this.props.signalement),
+      gardeOn: b(this.props.garde), retireOn: b(this.props.retire),
       passationTitre: pa === 'reprise' ? 'Lucien est maintenant l’admin' : 'Odette est maintenant l’admin',
       passationTexte: pa === 'reprise' ? 'Sylvain n’avait pas ouvert l’appli depuis 40 jours' : 'Sylvain lui a passé le rôle',
     };

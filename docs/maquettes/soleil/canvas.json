@@ -619,7 +619,7 @@
       "title": "Reconnexion pendant les 7 jours · « Restaurer mon compte »"
     },
     "Confidentialite.dc.html": {
-      "h": 1190,
+      "h": 1230,
       "w": 390,
       "x": 1100,
       "y": 27284,
@@ -645,6 +645,20 @@
       "x": 2510,
       "y": 27284,
       "title": "Souvenir signalé · l’admin décide"
+    },
+    "AccueilSignalementGarde.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 2980,
+      "y": 27284,
+      "title": "Signalant · l’admin a gardé le souvenir → faire remonter"
+    },
+    "AccueilSouvenirRetire.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 3450,
+      "y": 27284,
+      "title": "Auteur · ton souvenir a été retiré (avec la raison)"
     }
   },
   "createdOnFiles": {
@@ -885,7 +899,9 @@
     "Confidentialite.dc.html",
     "SignalerSouvenir.dc.html",
     "AccueilSignalement.dc.html",
-    "SouvenirSignale.dc.html"
+    "SouvenirSignale.dc.html",
+    "AccueilSignalementGarde.dc.html",
+    "AccueilSouvenirRetire.dc.html"
   ],
   "pages": [],
   "title": "Quizamily – Pistes chaleureuses"

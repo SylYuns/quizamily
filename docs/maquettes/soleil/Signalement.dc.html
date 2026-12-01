@@ -16,7 +16,9 @@ body{margin:0}
 </helmet>
 <!-- Signaler un souvenir (conçu le 2026-12-01, étape 6 terdecies).
      vue volet : le membre touche « Signaler » (menu ⋯ de la carte du souvenir : révélation, détail du récapitulatif) ; volet par-dessus la révélation.
-       Signalement ANONYME vis-à-vis de l'admin (décidé le 2026-12-01) ; le gestionnaire de l'appli (back-office) voit qui a signalé.
+       Signalement ANONYME (décidé le 2026-12-01) : ni l'admin ni l'auteur ne savent qui ; le gestionnaire de l'appli (back-office) le voit.
+     Alerte à l'admin dès le 1er signalement ; remontée à l'équipe Quizamily si 2 membres ou plus signalent, si l'admin garde et que le
+     signalant fait appel, ou sans décision de l'admin au bout de 8 jours.
      vue admin : l'admin ouvre la carte « Un souvenir a été signalé » de l'accueil et décide (retirer / garder). -->
 <div style="position: relative; width: 390px; height: 844px; overflow: hidden; font-family: Nunito, system-ui, sans-serif; color: #3B1F14">
 
@@ -38,13 +40,13 @@ body{margin:0}
       </div>
       <span style="font-size: 14px; font-weight: 800; color: #6E4A3A">Pourquoi&nbsp;? <span style="font-weight: 700">(facultatif)</span></span>
       <span style="display: flex; flex-wrap: wrap; gap: 8px">
-        <sc-for list="{{raisons}}" as="r" hint-placeholder-count="4">
+        <sc-for list="{{raisons}}" as="r" hint-placeholder-count="3">
           <button type="button" style="{{r.style}}">{{r.texte}}</button>
         </sc-for>
       </span>
       <span style="display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px; border-radius: 16px; background: #FFFFFF; font-size: 13px; font-weight: 700; line-height: 1.4; color: #5E2A12">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A3A12" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
-        <span>C’est anonyme&nbsp;: l’admin de la famille ne saura pas que c’est toi. Il pourra retirer le souvenir. L’équipe de Quizamily est aussi prévenue.</span>
+        <span>C’est anonyme&nbsp;: personne ne saura que c’est toi. L’admin de la famille pourra retirer le souvenir&nbsp;; s’il le garde, tu pourras demander à l’équipe Quizamily de regarder.</span>
       </span>
       <button type="button" style="min-height: 52px; margin-top: 2px; border: none; border-radius: 26px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #5E260B">Envoyer le signalement</button>
       <button type="button" style="min-height: 40px; border: none; background: transparent; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 15px; font-weight: 800; cursor: pointer">Annuler</button>
@@ -72,16 +74,16 @@ body{margin:0}
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"></path></svg>
             Signalé&nbsp;: c’est trop intime
           </span>
-          <span style="font-size: 13px; font-weight: 700; line-height: 1.35; color: #5E2A12">Hier, par un membre de la famille (anonyme). L’équipe de Quizamily est aussi prévenue.</span>
+          <span style="font-size: 13px; font-weight: 700; line-height: 1.35; color: #5E2A12">Hier, par un membre de la famille (anonyme). Sans décision de ta part d’ici 8&nbsp;jours, l’équipe Quizamily sera alertée.</span>
         </section>
         <div style="display: flex; flex-direction: column; gap: 10px; margin-top: auto">
           <button type="button" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; padding: 8px 16px; border: none; border-radius: 30px; background: #C8423A; color: #FFFFFF; font-family: Nunito, sans-serif; cursor: pointer; box-shadow: 0 5px 0 #8E2A24">
             <span style="font-size: 16px; font-weight: 800">Retirer le souvenir</span>
-            <span style="font-size: 12px; font-weight: 700; opacity: 0.9">Il disparaît pour toute la famille. Lucien est prévenu.</span>
+            <span style="font-size: 12px; font-weight: 700; opacity: 0.9">Il disparaît pour toute la famille. Lucien est prévenu, avec la raison.</span>
           </button>
           <button type="button" style="display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 60px; padding: 8px 16px; border: 2px solid #8A3A12; border-radius: 30px; background: #FFF4E8; color: #8A3A12; font-family: Nunito, sans-serif; cursor: pointer">
             <span style="font-size: 16px; font-weight: 800">Garder le souvenir</span>
-            <span style="font-size: 12px; font-weight: 700">Le signalement est classé.</span>
+            <span style="font-size: 12px; font-weight: 700">Le signalement est classé. Celui qui l’a fait pourra demander à l’équipe Quizamily de regarder.</span>
           </button>
         </div>
       </main>
@@ -93,7 +95,7 @@ body{margin:0}
 class Component extends DCLogic {
   renderVals() {
     const v = this.props.vue || 'volet';
-    const raisons = ['C’est trop intime', 'C’est blessant', 'C’est faux', 'Autre'].map((texte, i) => ({
+    const raisons = ['C’est trop intime', 'C’est blessant ou offensant', 'Autre'].map((texte, i) => ({
       texte,
       style: 'min-height: 38px; padding: 0 14px; border-radius: 19px; font-family: Nunito, sans-serif; font-size: 14px; font-weight: 800; cursor: pointer; ' + (i === 0 ? 'border: 2px solid #8A3A12; background: #8A3A12; color: #FFFFFF' : 'border: 2px solid #EAD7C0; background: #FFFFFF; color: #5E2A12'),
     }));

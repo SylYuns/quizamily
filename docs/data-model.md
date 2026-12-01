@@ -38,11 +38,14 @@ fact_reports               -- À AJOUTER (2026-12-01, étape 6 terdecies) : sign
   id, family_id, fact_id
   reported_by              -- le membre qui signale : JAMAIS exposé à l'admin (anonyme) ; visible du gestionnaire
                           -- (tableau de bord Supabase / futur back-office) — l'appli lit via une fonction qui l'omet
-  reason                   -- 'trop_intime' | 'blessant' | 'faux' | 'autre' | null (facultatif)
+  reason                   -- 'trop_intime' | 'blessant_offensant' | 'autre' | null (facultatif)
   created_at
-  status                   -- 'open' | 'removed' (souvenir retiré par l'admin) | 'kept' (classé)
+  status                   -- 'open' | 'removed' (souvenir retiré, définitif) | 'kept' (gardé par l'admin)
   decided_by, decided_at
-  -- proposé : un seul signalement ouvert par membre et par souvenir ; e-mail au gestionnaire quand le domaine existera
+  appealed_at              -- le signalant fait appel après « Garder » → remonte à l'équipe
+  escalated_at, escalation_reason -- 'plusieurs_membres' (≥ 2 signalants distincts) | 'appel' | 'sans_decision_8_jours' (tâche planifiée)
+  -- unique (fact_id, reported_by) : un seul signalement par membre et par souvenir ; e-mail au gestionnaire quand le domaine existera
+  -- l'auteur est prévenu du retrait avec la raison (pas le signalant) ; ni l'admin ni l'auteur ne lisent reported_by
 
 -- ===== Départs et effacement (conçu le 2026-12-01, étape 6 duodecies ; écrans : ecrans.md, écran 13 ;
 -- règles : rgpd.md, points 3 bis et 3 ter). PROPOSITION, à confirmer par Claude Code au moment de coder. =====
