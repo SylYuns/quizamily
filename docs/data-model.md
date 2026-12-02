@@ -11,8 +11,8 @@ families
                           -- created_by reste le créateur historique, les droits passent par admin_user_id
   invite_policy           -- À AJOUTER (2026-11-26) : 'admin_only' (par défaut) | 'all_members' — qui peut créer/partager le lien
   entry_question          -- ⏸ MIS DE CÔTÉ (2026-12-01, à rediscuter) — ne pas créer pour l'instant : question d'entrée (null = désactivée, par défaut)
-  entry_answer            -- À AJOUTER : sa réponse (comparée après normalisation, comme les réponses libres) ;
-                          -- jamais renvoyée au client : vérifiée par une fonction security definer
+  entry_answer            -- ⏸ MIS DE CÔTÉ (2026-12-01, même sort que entry_question) : sa réponse (comparée après
+                          -- normalisation, comme les réponses libres) ; jamais renvoyée au client
 -- invites.expires_at : rempli à la création (48 h), plus de lien sans expiration ; « Générer un nouveau lien » expire l'ancien
 
 family_bans                -- À AJOUTER (2026-11-26) : comptes bloqués par l'admin (« Retirer et bloquer »)
