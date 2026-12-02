@@ -82,6 +82,8 @@
 - **étape 6 quindecies, « Questions phares »** (petite) : un faux premier thème dans « Ajouter un souvenir » ; `ecrans.md`, écran « Créer un fait » ;
 - **étape 6 terdecies, « Confiance »** (messages rassurants aux textes de Sylvain, page « Confidentialité », signaler un souvenir avec ses règles de remontée, suppression de son propre souvenir même révélé) : `ecrans.md`, écran 14, et roadmap, étape 6 terdecies.
 
+**Éléments sans maquette** : le bouton ⋯ d'un souvenir, la sous-page « Administration », « Annuler le retrait », « Revenir dans la famille », l'en-tête des « Questions phares » et les réponses annulées sont **décrits précisément dans `ecrans.md`, écran 16** : pas besoin de maquette, construire avec les composants existants.
+
 **Plus tard, pas dans ce programme** :
 - les communes françaises (report volontaire, à cause des homonymes) ;
 - la liste des films et des personnalités depuis Wikidata ;
