@@ -17,7 +17,7 @@ Sylvain veut faire tester l'appli à plusieurs familles de proches. Pendant ce t
 - **Suivi d'utilisation complet** : les indicateurs calculés à partir des données existantes **et** un petit **journal d'utilisation** (écrans ouverts, étapes terminées ou abandonnées).
 - **Option A : une partie « Admin » dans la version web de l'appli**, réservée au compte du gestionnaire (Sylvain). Écartée : un outil de tableau de bord extérieur (Grafana, Metabase…) — un service de plus, chez un tiers, et pas d'actions possibles.
 - **L'Admin se consulte sur ordinateur** : maquettes en format écran large (1280 px), pas de version téléphone.
-- **Ordre de codage** : d'abord la **collecte** (retours, question unique, journal) pour que les données s'accumulent dès le premier jour du test, puis les **pages Admin**, qui lisent ces mêmes données. Une seule étape ; si les pages ne sont pas prêtes au début du test, rien n'est perdu.
+- **Ordre de codage (2026-12-02)** : la **collecte** (retours, question unique, journal) est le **lot 0 bis du brief**, juste après le passage de Supabase à Paris, pour que les données s'accumulent dès le premier jour du test ; elle ne dépend pas du domaine. Les **pages Admin** viennent après, avec la version web en ligne ; en attendant, les données se lisent dans le tableau de bord Supabase.
 
 ## 1. Côté appli : recueillir les retours
 

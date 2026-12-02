@@ -32,6 +32,13 @@
 - Vérifier (`tsc`, tests, un passage à l'écran rapide), puis noter dans la roadmap la nouvelle région et ce qui a été vérifié. L'ancien projet est mis en pause, pas supprimé tout de suite.
 - Pourquoi : la page « Confidentialité » et l'écran de création de famille diront « hébergées en France » (textes de Sylvain, `ecrans.md`, écran 14) ; il faut que ce soit vrai.
 
+**Lot 0 bis : collecter les retours et le suivi d'utilisation** (étape 6 quattuordecies, 1re partie ; décidé par Sylvain le 2026-12-02 : **juste après le lot 0**, pour que les données s'accumulent dès le premier jour du test). Tout est dans `docs/backoffice.md`, points 1 et 2 ; maquettes `AvisFormulaire`, `AvisMerci`, `AvisQuestion`, et l'entrée « Donner mon avis » dans `AccueilMenu` et `ChoixFamilleMenu`.
+- **Migration** : tables `feedback`, `feedback_survey`, `app_events`, `app_admins` (`data-model.md`, « Retours, suivi d'utilisation, Admin ») ; fonction `log_events(lot)` ; aucune lecture de ces tables par les clients ; `is_app_admin()` ; tâche planifiée qui efface le journal au-delà de 90 jours ; ajouter le compte de Sylvain dans `app_admins` **à la main par SQL**.
+- **Appli** : le volet « Donner mon avis » (contexte joint automatiquement : écran, famille, version, plateforme, appareil) et sa confirmation ; la question unique après la 2e révélation du compte, une seule fois (« Pas maintenant » compte comme une réponse) ; l'envoi des événements par lots (liste validée dans `backoffice.md`), **jamais de contenu** dans le journal.
+- **Pas de carte sur la mesure d'utilisation dans la page Confidentialité** (refusée par Sylvain le 2026-12-02).
+- **Ne dépend pas du domaine.** En attendant les pages Admin, les données se lisent dans le tableau de bord Supabase ; noter dans `backoffice.md` deux ou trois requêtes prêtes à copier (derniers retours, résumé de la question unique, événements du jour).
+- **Vérifier par SQL** : un compte ordinaire ne peut lire ni `feedback` ni `app_events` ; `log_events` refuse un lot avec un champ de texte libre inattendu ; la question unique n'est proposée qu'une fois.
+
 **Lot A : arrivée des membres et changement d'admin (étape 6 undecies)**. C'est le gros morceau.
 
 1. **Migration**, à faire avant tout écran :
@@ -71,7 +78,7 @@
 
 **Ensuite, après ce programme** (conçu et maquetté le 2026-12-01, pas encore à coder) :
 - **étape 6 duodecies, « Mon compte »** (quitter une famille, supprimer son compte, effacer ses données, délai de 7 jours restaurable) : `ecrans.md`, écran 13, et roadmap, étape 6 duodecies. Ce qu'on a décidé, pourquoi, et la solution technique proposée y sont détaillés. **À lire dès maintenant** pour bien concevoir la fonction d'effacement du lot A ;
-- **étape 6 quattuordecies, « Retours des testeurs, suivi d'utilisation et Admin »** (conçue le 2026-12-02, **à faire avant le test avec des proches**) : `docs/backoffice.md` (tout y est : décisions, journal d'utilisation, indicateurs, pages Admin sur ordinateur, règles de sécurité) ;
+- **étape 6 quattuordecies, 2e partie : les 4 pages Admin** (sur ordinateur, dans la version web en ligne, donc après le domaine) : `docs/backoffice.md`, points 3 à 5. La 1re partie (la collecte) est le **lot 0 bis** ci-dessus.
 - **étape 6 quindecies, « Questions phares »** (petite) : un faux premier thème dans « Ajouter un souvenir » ; `ecrans.md`, écran « Créer un fait » ;
 - **étape 6 terdecies, « Confiance »** (messages rassurants aux textes de Sylvain, page « Confidentialité », signaler un souvenir avec ses règles de remontée, suppression de son propre souvenir même révélé) : `ecrans.md`, écran 14, et roadmap, étape 6 terdecies.
 
@@ -102,4 +109,4 @@
 
 ## 5. Message à coller à Claude Code pour démarrer
 
-> Bonjour ! Mets-toi à jour du GitHub, puis lis `docs/brief-claude-code.md` en entier (il a été réécrit le 1er décembre) et les documents qu'il cite. **Première étape : le passage du projet Supabase à Paris (lot 0)** ; dis-moi quand tu es prêt et je crée le nouveau projet. Avant d'écrire du code, fais-moi un plan : les étapes, les migrations, comment tu représentes « Ancien membre » quand on retire quelqu'un, comment ta fonction d'effacement prépare la « corbeille » de 7 jours de l'étape suivante (6 duodecies), et surtout **comment tu vas regrouper et optimiser les tests** (comptes de test en plus, vérifications SQL, un seul passage à l'écran par lot). Attends mon accord avant de commencer.
+> Bonjour ! Mets-toi à jour du GitHub, puis lis `docs/brief-claude-code.md` en entier (il a été réécrit le 1er décembre) et les documents qu'il cite. **Première étape : le passage du projet Supabase à Paris (lot 0)** ; dis-moi quand tu es prêt et je crée le nouveau projet. Ensuite, **la collecte des retours et du suivi d'utilisation (lot 0 bis)**. Avant d'écrire du code, fais-moi un plan : les étapes, les migrations, comment tu représentes « Ancien membre » quand on retire quelqu'un, comment ta fonction d'effacement prépare la « corbeille » de 7 jours de l'étape suivante (6 duodecies), et surtout **comment tu vas regrouper et optimiser les tests** (comptes de test en plus, vérifications SQL, un seul passage à l'écran par lot). Attends mon accord avant de commencer.
