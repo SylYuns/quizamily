@@ -49,8 +49,9 @@ app_admins                 -- À AJOUTER : comptes gestionnaires de l'appli (Syl
   user_id                  -- illisible pour les clients ; is_app_admin() security definer ; toutes les fonctions admin_… la vérifient
 
 -- « Questions phares » (2026-12-02, ecrans.md, Créer un fait) : fonction get_popular_templates(person_id) security definer,
--- renvoie les 10 modèles les plus posés (count(quiz_questions) toutes familles) parmi ceux encore à renseigner pour la
--- personne, complétés dans l'ordre du catalogue si les données manquent ; ne renvoie que des identifiants de modèles.
+-- renvoie les 10 modèles les plus SAISIS (count(facts) par modèle, toutes familles) parmi ceux encore à renseigner pour la
+-- personne ; tant qu'il y a moins de 10 familles ou moins de 100 souvenirs, 10 modèles au hasard parmi ceux à renseigner ;
+-- ne renvoie que des identifiants de modèles.
 
 fact_reports               -- À AJOUTER (2026-12-01, étape 6 terdecies) : signalements de souvenirs
   id, family_id, fact_id

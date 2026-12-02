@@ -39,7 +39,7 @@ Sylvain veut faire tester l'appli à plusieurs familles de proches. Pendant ce t
 - **Ce qu'on note** : des **événements** (liste ci-dessous), **jamais de contenu** (ni souvenirs, ni réponses, ni commentaires, ni texte saisi).
 - **Où** : dans la base Supabase (Paris), table `app_events`. **Aucun outil extérieur** (pas de Google Analytics, pas de Firebase).
 - **Combien de temps** : **90 jours**, puis effacement automatique (tâche planifiée).
-- **Dit aux utilisateurs** : nouvelle carte « Mesurer pour améliorer » sur la page Confidentialité (« Pour améliorer l'appli, on note quels écrans sont ouverts et quelles étapes sont terminées, jamais le contenu de tes souvenirs. Ces mesures restent chez nous et sont effacées au bout de 90 jours. » — validé par Sylvain le 2026-12-02).
+- **Page Confidentialité** : **pas de carte sur la mesure d'utilisation** — le texte proposé (« Mesurer pour améliorer ») a été **refusé par Sylvain le 2026-12-02** et retiré de la maquette. À rediscuter avant l'ouverture au public (information des utilisateurs, `rgpd.md`).
 - **Envoi** : l'appli met les événements en attente et les envoie par lots (au plus toutes les 30 secondes et à la mise en arrière-plan), par une fonction serveur `log_events(lot)` ; les clients ne peuvent **pas lire** la table.
 
 ### Liste des événements (validée le 2026-12-02, à compléter au codage)
@@ -96,6 +96,6 @@ Ces pages lisent des données **de toutes les familles**. Règles à respecter e
 
 ## 6. Ce qui reste ouvert
 
-- ~~Le texte de la carte « Mesurer pour améliorer »~~ : **validé tel quel** par Sylvain le 2026-12-02.
+- ~~Le texte de la carte « Mesurer pour améliorer »~~ : **refusé** par Sylvain le 2026-12-02, carte retirée de la page Confidentialité.
 - ~~La liste des événements~~ : **validée** le 2026-12-02 (à ajuster au codage si besoin).
 - Une réponse au testeur depuis l'Admin : plus tard, avec les e-mails ou les notifications.
