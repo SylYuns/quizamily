@@ -72,6 +72,7 @@
 **Ensuite, après ce programme** (conçu et maquetté le 2026-12-01, pas encore à coder) :
 - **étape 6 duodecies, « Mon compte »** (quitter une famille, supprimer son compte, effacer ses données, délai de 7 jours restaurable) : `ecrans.md`, écran 13, et roadmap, étape 6 duodecies. Ce qu'on a décidé, pourquoi, et la solution technique proposée y sont détaillés. **À lire dès maintenant** pour bien concevoir la fonction d'effacement du lot A ;
 - **étape 6 quattuordecies, « Retours des testeurs, suivi d'utilisation et Admin »** (conçue le 2026-12-02, **à faire avant le test avec des proches**) : `docs/backoffice.md` (tout y est : décisions, journal d'utilisation, indicateurs, pages Admin sur ordinateur, règles de sécurité) ;
+- **étape 6 quindecies, « Questions phares »** (petite) : un faux premier thème dans « Ajouter un souvenir » ; `ecrans.md`, écran « Créer un fait » ;
 - **étape 6 terdecies, « Confiance »** (messages rassurants aux textes de Sylvain, page « Confidentialité », signaler un souvenir avec ses règles de remontée, suppression de son propre souvenir même révélé) : `ecrans.md`, écran 14, et roadmap, étape 6 terdecies.
 
 **Plus tard, pas dans ce programme** :
