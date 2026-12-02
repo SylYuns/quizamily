@@ -11,6 +11,8 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 import { Path, Svg } from "react-native-svg";
 
+import { GiveFeedbackSheet } from "@/components/give-feedback-sheet";
+import { Icon } from "@/components/icons";
 import { LogoSymbol } from "@/components/logo-symbol";
 import { FlagMenuIcon } from "@/components/soleil";
 import { EMBLEM_PALETTE, FONTS, S, solidShadow, sunsetBackground } from "@/constants/soleil";
@@ -27,6 +29,7 @@ export default function FamilyChoiceScreen() {
   const [userEmail, setUserEmail] = useState("");
   const [cards, setCards] = useState<FamilyCard[]>([]);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showFeedback, setShowFeedback] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -139,6 +142,16 @@ export default function FamilyChoiceScreen() {
             <Pressable onPress={() => router.push("/family-setup")} style={styles.menuItem}>
               <Text style={styles.menuItemText}>+ Créer une autre famille</Text>
             </Pressable>
+            <Pressable
+              onPress={() => {
+                setMenuOpen(false);
+                setShowFeedback(true);
+              }}
+              style={styles.menuFeedbackItem}
+            >
+              <Icon name="chat" size={16} color={S.action} />
+              <Text style={styles.menuFeedbackItemText}>Donner mon avis</Text>
+            </Pressable>
             <View style={styles.menuItem}>
               <Text style={styles.menuItemSoonText}>
                 Mon profil <Text style={styles.menuSoonTag}>(bientôt)</Text>
@@ -155,6 +168,7 @@ export default function FamilyChoiceScreen() {
           </View>
         </>
       )}
+      <GiveFeedbackSheet visible={showFeedback} onClose={() => setShowFeedback(false)} screen="choix_famille" familyId={null} />
     </View>
   );
 }
@@ -267,6 +281,16 @@ const styles = StyleSheet.create({
   menuEmail: { fontSize: 13, fontFamily: FONTS.bodyBold, color: S.inkSoft },
   menuItem: { minHeight: 52, justifyContent: "center", paddingHorizontal: 18, borderBottomWidth: 2, borderBottomColor: "#F0E0CC" },
   menuItemText: { fontSize: 16, fontFamily: FONTS.bodyHeavy, color: S.ink },
+  menuFeedbackItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    minHeight: 52,
+    paddingHorizontal: 18,
+    borderBottomWidth: 2,
+    borderBottomColor: "#F0E0CC",
+  },
+  menuFeedbackItemText: { fontSize: 16, fontFamily: FONTS.bodyHeavy, color: S.action },
   menuItemSoonText: { fontSize: 16, fontFamily: FONTS.bodyHeavy, color: "#8A6A5A" },
   menuSoonTag: { fontSize: 12, fontFamily: FONTS.bodyBold, color: "#8A6A5A" },
   menuItemLastText: { fontSize: 16, fontFamily: FONTS.bodyHeavy, color: S.alertInk },

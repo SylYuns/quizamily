@@ -34,19 +34,30 @@ member_joined_events       -- À AJOUTER (ou dérivé de persons.joined_at + inv
                           -- Une annonce (arrivée, changement d'admin) disparaît une fois vue (2026-12-01) : une lecture
                           -- par compte, même mécanisme que « Ça discute ! » (fact_comment_reads)
 
--- ===== Retours, suivi d'utilisation, Admin (conçu le 2026-12-02, étape 6 quattuordecies ; détail : backoffice.md) =====
-feedback                   -- À AJOUTER : « Donner mon avis »
+-- ===== Retours, suivi d'utilisation (fait le 2026-12-02, étape 6 quattuordecies 1re partie, lot
+-- 0 bis ; détail : backoffice.md ; migration 20261202170000_feedback_usage_tracking.sql). Les
+-- pages Admin (2e partie de l'étape) ne sont pas encore codées. =====
+feedback                   -- fait le 2026-12-02 : « Donner mon avis »
   id, user_id, family_id (famille active, peut être null), type ('bug'|'idee'|'jaime'|'jaimepas'|'autre'), message,
   screen, app_version, platform, device, created_at,
-  read_at, done_at, admin_note -- gérés depuis l'Admin uniquement
-feedback_survey            -- À AJOUTER : question unique après la 2e révélation (une ligne par compte, unique user_id)
+  read_at, done_at, admin_note -- gérés depuis l'Admin uniquement (pas encore codée)
+feedback_survey            -- fait le 2026-12-02 : question unique après la 2e révélation (une ligne par compte, unique user_id)
   user_id, answer ('adore'|'bof'|'pas_trop'|null si « Pas maintenant »), comment, created_at
-app_events                 -- À AJOUTER : journal d'utilisation, JAMAIS de contenu ; purgé au bout de 90 jours (tâche planifiée)
+user_activity               -- fait le 2026-12-02, AJOUTÉ (pas prévu initialement ici) : compteur minimal par compte,
+  user_id, reveals_seen int  -- pas par famille, incrémenté par note_reveal_seen() à chaque révélation réellement
+                             -- affichée (reveal.tsx). Nécessaire pour détecter « la 2e révélation du compte » (règle
+                             -- de la question unique) : rien d'autre ne comptait les révélations vues toutes
+                             -- familles confondues, et le journal d'événements ci-dessous est purgé à 90 jours
+                             -- (pas assez fiable pour cette règle qui doit tenir indéfiniment).
+app_events                 -- fait le 2026-12-02 : journal d'utilisation, JAMAIS de contenu ; purgé au bout de 90 jours
   id, user_id (null avant connexion), device_id (anonyme, avant connexion), family_id, name, screen,
   props (jsonb : identifiants et étapes seulement), app_version, platform, created_at
-  -- écrit par la fonction log_events(lot) ; aucune lecture pour les clients
-app_admins                 -- À AJOUTER : comptes gestionnaires de l'appli (Sylvain), ajoutés à la main par SQL ;
+  -- écrit par la fonction log_events(p_events, p_device_id) ; refuse tout événement ou champ de props hors de la
+  -- liste validée le 2026-12-02 (docs/backoffice.md) ; aucune lecture pour les clients ; tâche planifiée quotidienne
+  -- purge_old_app_events() (purge-app-events)
+app_admins                 -- fait le 2026-12-02 : comptes gestionnaires de l'appli (Sylvain), ajoutés à la main par SQL ;
   user_id                  -- illisible pour les clients ; is_app_admin() security definer ; toutes les fonctions admin_… la vérifient
+                            -- Sylvain pas encore ajouté : son compte réel sur le projet Paris attend que le SMTP soit branché
 
 -- « Questions phares » (2026-12-02, ecrans.md, Créer un fait) : fonction get_popular_templates(person_id) security definer,
 -- renvoie les 10 modèles les plus SAISIS (count(facts) par modèle, toutes familles) parmi ceux encore à renseigner pour la

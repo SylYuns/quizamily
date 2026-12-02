@@ -17,6 +17,7 @@ import { Path, Svg } from "react-native-svg";
 import { AnswerInput } from "@/components/answer-input";
 import { PersonAvatar } from "@/components/soleil";
 import { FONTS, RADIUS, S, solidShadow } from "@/constants/soleil";
+import { logEvent } from "@/lib/app-events";
 import { formatAnswerDisplay } from "@/lib/format-answer";
 import { supabase } from "@/lib/supabase";
 import type { Template } from "@/types/question-template";
@@ -98,12 +99,14 @@ export function HistoryQuestionCard({
     if (draft.trim().length === 0) return;
     setSubmitting(true);
     await supabase.rpc("submit_catchup_answer", { p_quiz_question_id: question.quizQuestionId, p_answer_given: draft.trim() });
+    logEvent("rattrapage_fait", { familyId, props: { quiz_question_id: question.quizQuestionId } });
     router.push({ pathname: "/reveal", params: { questionId: question.quizQuestionId, family: familyId } });
   }
 
   async function skipQuestion() {
     setSubmitting(true);
     await supabase.rpc("submit_catchup_answer", { p_quiz_question_id: question.quizQuestionId, p_answer_given: null });
+    logEvent("rattrapage_fait", { familyId, props: { quiz_question_id: question.quizQuestionId } });
     router.push({ pathname: "/reveal", params: { questionId: question.quizQuestionId, family: familyId } });
   }
 

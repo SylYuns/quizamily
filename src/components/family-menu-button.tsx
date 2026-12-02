@@ -3,12 +3,14 @@
 // autre famille, test, déconnexion. Partie réutilisable de src/components/family-header.tsx,
 // aussi posée seule à droite de « Modifier » sur l'arbre (src/app/family-tree.tsx).
 import { FunctionsHttpError } from "@supabase/supabase-js";
-import { router } from "expo-router";
+import { router, usePathname } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { EmblemButton } from "@/components/emblem-button";
 import { EmblemPicker } from "@/components/emblem-picker";
+import { GiveFeedbackSheet } from "@/components/give-feedback-sheet";
+import { Icon } from "@/components/icons";
 import { LogoSymbol } from "@/components/logo-symbol";
 import { FONTS, RADIUS, S, solidShadow, type EmblemColor, type EmblemSymbol } from "@/constants/soleil";
 import { supabase } from "@/lib/supabase";
@@ -50,6 +52,9 @@ export function FamilyMenuButton(props: {
   const [personalizing, setPersonalizing] = useState(false);
   const [creatingSession, setCreatingSession] = useState(false);
   const [menuMessage, setMenuMessage] = useState<string | null>(null);
+  const [showFeedback, setShowFeedback] = useState(false);
+  const pathname = usePathname();
+  const screenName = pathname.replace(/^\//, "") || "accueil";
 
   const currentFamily = families.find((f) => f.familyId === currentFamilyId) ?? families[0];
   const otherFamilies = families.filter((f) => f.familyId !== currentFamily?.familyId);
@@ -189,6 +194,16 @@ export function FamilyMenuButton(props: {
               {menuMessage && <Text style={styles.menuMessage}>{menuMessage}</Text>}
 
               <View style={styles.menuDivider} />
+              <Pressable
+                onPress={() => {
+                  setShowMenu(false);
+                  setShowFeedback(true);
+                }}
+                style={styles.menuFeedbackItem}
+              >
+                <Icon name="chat" size={16} color={S.action} />
+                <Text style={styles.menuFeedbackItemText}>Donner mon avis</Text>
+              </Pressable>
               <Pressable onPress={createSessionNow} disabled={creatingSession} style={styles.menuItem}>
                 <Text style={styles.menuItemTextSmall}>
                   {creatingSession ? "Création…" : "Créer une session maintenant (test)"}
@@ -207,6 +222,12 @@ export function FamilyMenuButton(props: {
           )}
         </View>
       )}
+      <GiveFeedbackSheet
+        visible={showFeedback}
+        onClose={() => setShowFeedback(false)}
+        screen={screenName}
+        familyId={currentFamilyId}
+      />
     </View>
   );
 }
@@ -277,4 +298,6 @@ const styles = StyleSheet.create({
   menuDivider: { height: 2, backgroundColor: "#F1E4D2", marginVertical: 6 },
   menuItem: { minHeight: 40, justifyContent: "center" },
   menuItemTextSmall: { fontFamily: FONTS.bodyBold, fontSize: 14, color: S.inkSoft },
+  menuFeedbackItem: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 40 },
+  menuFeedbackItemText: { fontFamily: FONTS.bodyHeavy, fontSize: 14, color: S.action },
 });

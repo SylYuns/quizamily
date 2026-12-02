@@ -28,8 +28,11 @@ import { DiscussionThread, ReactionsRow, useFactDiscussion } from "@/components/
 import { FamilyHeaderBar } from "@/components/family-header";
 import { Icon } from "@/components/icons";
 import { PersonAvatar } from "@/components/soleil";
+import { SurveyPromptSheet } from "@/components/survey-prompt-sheet";
 import { FONTS, RADIUS, S, solidShadow, sunsetBackground } from "@/constants/soleil";
 import { parseAnswerValue } from "@/lib/answer-value";
+import { logEvent } from "@/lib/app-events";
+import { getSurveyPrompt, noteRevealSeen } from "@/lib/feedback";
 import { formatAnswerDisplay } from "@/lib/format-answer";
 import { listMyFamilies, resolveMyFamily, setPersistedFamilyId, type MyFamilyMembership } from "@/lib/my-family";
 import { supabase } from "@/lib/supabase";
@@ -230,6 +233,9 @@ export default function RevealScreen() {
   const [submittingCorrection, setSubmittingCorrection] = useState(false);
   const [decidingCorrection, setDecidingCorrection] = useState(false);
 
+  const [showSurvey, setShowSurvey] = useState(false);
+  const revealSeenLoggedRef = useRef(false);
+
   const didLoad = useRef(false);
 
   const discussion = useFactDiscussion(factId, myPersonId);
@@ -386,6 +392,23 @@ export default function RevealScreen() {
       cancelled = true;
     };
   }, [familyId, myPersonId, fromArchive, params.questionId]);
+
+  // Suivi d'utilisation (docs/backoffice.md) : compte comme « vue » une fois le contenu de la
+  // révélation réellement affiché (pas pendant le suspense) ; déclenche aussi, une fois par
+  // visite d'écran, la question unique si c'est la 2e révélation vue par ce compte.
+  useEffect(() => {
+    if (!reveal || revealSeenLoggedRef.current) return;
+    if (showSuspense && !discovered) return;
+    revealSeenLoggedRef.current = true;
+    logEvent("revelation_vue", { familyId, props: { quiz_question_id: quizQuestionId } });
+    // noteRevealSeen() doit être terminé avant de vérifier get_my_survey_prompt : sinon la
+    // fonction peut encore lire l'ancien compteur (course entre les deux appels serveur).
+    noteRevealSeen().then(() =>
+      getSurveyPrompt().then((show) => {
+        if (show) setShowSurvey(true);
+      }),
+    );
+  }, [reveal, showSuspense, discovered, familyId, quizQuestionId]);
 
   function openCorrectionForm() {
     // Pré-remplit avec ce que j'avais moi-même répondu, s'il y a lieu : un point de départ
@@ -815,6 +838,7 @@ export default function RevealScreen() {
           )}
         </ScrollView>
       )}
+      <SurveyPromptSheet visible={showSurvey} onDone={() => setShowSurvey(false)} />
     </View>
   );
 }

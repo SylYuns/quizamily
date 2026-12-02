@@ -15,6 +15,7 @@ import { FamilyHeaderBar } from "@/components/family-header";
 import { Icon } from "@/components/icons";
 import { PersonAvatar } from "@/components/soleil";
 import { FONTS, RADIUS, S, solidShadow, sunsetBackground } from "@/constants/soleil";
+import { logEvent } from "@/lib/app-events";
 import { parseAnswerValue } from "@/lib/answer-value";
 import { formatAnswerDisplay } from "@/lib/format-answer";
 import { listMyFamilies, resolveMyFamily, setPersistedFamilyId, type MyFamilyMembership } from "@/lib/my-family";
@@ -258,6 +259,7 @@ export default function RespondScreen() {
         slotValues: facts.slot_values,
       };
       setQuestion(q);
+      logEvent("question_vue", { familyId, props: { quiz_question_id: q.quizQuestionId } });
       if (recipient.answer_given !== null && recipient.answer_given !== undefined) {
         setAnswerValue(String(recipient.answer_given));
       }
@@ -301,6 +303,7 @@ export default function RespondScreen() {
       });
       if (rpcError) throw rpcError;
 
+      logEvent("reponse_envoyee", { familyId, props: { quiz_question_id: question.quizQuestionId } });
       setAnswered(true);
       await refreshProgress(question.quizQuestionId);
     } catch (e) {

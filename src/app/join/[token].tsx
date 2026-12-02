@@ -13,6 +13,7 @@ import { Icon } from "@/components/icons";
 import { LoginForm } from "@/components/login-form";
 import { PersonAvatar } from "@/components/soleil";
 import { FONTS, RADIUS, S, type EmblemColor, type EmblemSymbol, solidShadow, sunsetBackground } from "@/constants/soleil";
+import { logEvent } from "@/lib/app-events";
 import { setPersistedFamilyId } from "@/lib/my-family";
 import { supabase } from "@/lib/supabase";
 
@@ -83,6 +84,8 @@ export default function JoinFamilyScreen() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    logEvent("rejoindre_carton_ouvert");
+
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setCheckingSession(false);
@@ -98,6 +101,7 @@ export default function JoinFamilyScreen() {
   useEffect(() => {
     if (!session || !token) return;
     let cancelled = false;
+    logEvent("rejoindre_connecte");
 
     async function loadPreview() {
       setLoadingPreview(true);
@@ -154,6 +158,7 @@ export default function JoinFamilyScreen() {
       setClaiming(false);
       return;
     }
+    logEvent("rejoindre_fin", { props: { choix: "profil_existant" } });
     await goToJoinedFamily(personId, preview?.creatorFirstName ?? null);
   }
 
@@ -171,6 +176,7 @@ export default function JoinFamilyScreen() {
       setJoining(false);
       return;
     }
+    logEvent("rejoindre_fin", { props: { choix: "nouveau" } });
     await goToJoinedFamily(newPersonId as string, preview?.creatorFirstName ?? null);
   }
 

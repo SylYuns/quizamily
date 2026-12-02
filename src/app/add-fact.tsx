@@ -30,6 +30,7 @@ import { CATEGORY_LABELS, CATEGORY_ORDER } from "@/constants/categories";
 import { COUNTRIES } from "@/constants/countries";
 import { FONTS, RADIUS, S, solidShadow, sunsetBackground } from "@/constants/soleil";
 import { buildAddFactCatalog, type CategoryBucket } from "@/lib/add-fact-catalog";
+import { logEvent } from "@/lib/app-events";
 import { parseAnswerValue } from "@/lib/answer-value";
 import { formatAnswerDisplay } from "@/lib/format-answer";
 import { resolveGenderedTokens, type Gender } from "@/lib/gender";
@@ -506,6 +507,7 @@ export default function AddFactScreen() {
     setChosenForme(null);
     setRelatedPersonId(related);
     setOpenTile({ kind: "new", template, initial: { answerValue: "", contextText: "", relatedPersonId: related, slotValues: {} } });
+    logEvent("souvenir_commence", { familyId, props: { theme: template.category } });
   }
 
   function openEditTile(fact: Fact) {
@@ -547,6 +549,7 @@ export default function AddFactScreen() {
     if (locked) return;
     setOpenTile(null);
     setActiveCategory(category);
+    logEvent("souvenir_theme", { familyId, props: { theme: category } });
     const idx = catalog?.categories.findIndex((c) => c.category === category) ?? -1;
     if (idx >= 0) cardsScrollRef.current?.scrollTo({ x: idx * (CARD_WIDTH + CARD_GAP), animated: true });
   }
@@ -663,6 +666,7 @@ export default function AddFactScreen() {
       // on la connaît déjà puisqu'on vient de l'enregistrer, pas besoin d'un aller-retour de plus.
       setMyAnswers((prev) => new Map(prev).set(inserted.id, finalAnswer));
       setOpenTile(null);
+      logEvent("souvenir_enregistre", { familyId, props: { theme: template.category, forme: effectiveKind } });
       setJustAddedId(inserted.id);
       setTimeout(() => setJustAddedId((id) => (id === inserted.id ? null : id)), 2500);
       setRefreshKey((k) => k + 1);

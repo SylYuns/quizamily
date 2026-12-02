@@ -97,5 +97,8 @@ Ces pages lisent des données **de toutes les familles**. Règles à respecter e
 ## 6. Ce qui reste ouvert
 
 - ~~Le texte de la carte « Mesurer pour améliorer »~~ : **refusé** par Sylvain le 2026-12-02, carte retirée de la page Confidentialité.
-- ~~La liste des événements~~ : **validée** le 2026-12-02 (à ajuster au codage si besoin).
+- ~~La liste des événements~~ : **validée** le 2026-12-02, et codée le même jour (voir `roadmap.md`, étape 6 quattuordecies).
+- ~~La collecte (point 1 et 2)~~ : **codée le 2026-12-02** (migration `20261202170000_feedback_usage_tracking.sql`). **Report volontaire** : `screen_view` générique (mécanique, faible valeur tant que les pages Admin n'existent pas) ; `lien_regenere` (le bouton n'existe pas encore, étape 6 undecies).
+- Les **pages Admin** (points 3 à 5) : toujours pas codées, comme prévu — après la version web en ligne.
+- Sylvain pas encore dans `app_admins` : attend que le SMTP soit branché sur le projet Paris pour avoir un compte réel (voir `roadmap.md`, « Changer de région Supabase »).
 - Une réponse au testeur depuis l'Admin : plus tard, avec les e-mails ou les notifications.

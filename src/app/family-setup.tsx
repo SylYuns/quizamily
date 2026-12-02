@@ -25,6 +25,7 @@ import {
   type EmblemColor,
   type EmblemSymbol,
 } from "@/constants/soleil";
+import { logEvent } from "@/lib/app-events";
 import { setPersistedFamilyId } from "@/lib/my-family";
 import { supabase } from "@/lib/supabase";
 
@@ -139,7 +140,9 @@ export default function FamilySetupScreen() {
   const letters = lettersTouched ? emblemLetters : defaultLetters(familySurname) || emblemLetters;
 
   function goNextFromFamille() {
-    setStep(knownIdentity ? "centrales" : "toi");
+    const next = knownIdentity ? "centrales" : "toi";
+    setStep(next);
+    logEvent("creer_famille_etape", { props: { etape: STEP_INDEX[next] + 1 } });
   }
 
   function commitCentralDraft(list: CentralPerson[]): CentralPerson[] {
@@ -165,6 +168,7 @@ export default function FamilySetupScreen() {
     setCentralPersons(final);
     setCentralDraft(emptyCentralPerson());
     setStep("enfants");
+    logEvent("creer_famille_etape", { props: { etape: STEP_INDEX.enfants + 1 } });
   }
 
   function commitChildDraft(list: ChildPerson[]): ChildPerson[] {
@@ -277,6 +281,7 @@ export default function FamilySetupScreen() {
       await setPersistedFamilyId(userId, familyId);
       setCreatedFamilyId(familyId);
       setStep("fin");
+      logEvent("creer_famille_fin", { familyId });
     } catch (e) {
       const message = typeof e === "object" && e !== null && "message" in e ? String(e.message) : null;
       setError(message || "Une erreur est survenue.");
@@ -289,6 +294,7 @@ export default function FamilySetupScreen() {
     if (!inviteLink) return;
     await Clipboard.setStringAsync(inviteLink);
     setCopied(true);
+    logEvent("lien_copie", { familyId: createdFamilyId });
     setTimeout(() => setCopied(false), 2000);
   }
 
@@ -296,6 +302,7 @@ export default function FamilySetupScreen() {
     if (!inviteLink) return;
     try {
       await Share.share({ message: inviteLink });
+      logEvent("invitation_partagee", { familyId: createdFamilyId });
     } catch {
       // partage annulé ou indisponible : rien à faire, "Copier" reste disponible
     }
@@ -357,7 +364,10 @@ export default function FamilySetupScreen() {
             onLastName={setMyLastName}
             onGender={setMyGender}
             canNext={canGoNextToi}
-            onNext={() => setStep("centrales")}
+            onNext={() => {
+              setStep("centrales");
+              logEvent("creer_famille_etape", { props: { etape: STEP_INDEX.centrales + 1 } });
+            }}
           />
         )}
 

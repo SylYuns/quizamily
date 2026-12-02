@@ -4,6 +4,7 @@
 import * as Clipboard from "expo-clipboard";
 import { useEffect, useState } from "react";
 
+import { logEvent } from "@/lib/app-events";
 import { supabase } from "@/lib/supabase";
 
 export function useInviteLink(familyId: string | null) {
@@ -34,6 +35,7 @@ export function useInviteLink(familyId: string | null) {
     if (!inviteLink) return;
     await Clipboard.setStringAsync(inviteLink);
     setCopied(true);
+    logEvent("lien_copie", { familyId });
     setTimeout(() => setCopied(false), 2000);
   }
 

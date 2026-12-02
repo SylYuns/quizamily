@@ -3,8 +3,9 @@ import { Nunito_400Regular, Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraB
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
-import { useColorScheme } from "react-native";
+import { AppState, useColorScheme } from "react-native";
 
+import { flushEvents, logEvent, startEventFlushLoop } from "@/lib/app-events";
 import { supabase } from "@/lib/supabase";
 
 // Polices de la charte (docs/design.md : Fredoka pour les titres, Nunito pour le texte),
@@ -45,6 +46,17 @@ export default function RootLayout() {
       const cleanUrl = window.location.pathname + window.location.search;
       window.history.replaceState(null, "", cleanUrl);
     });
+  }, []);
+
+  useEffect(() => {
+    // Suivi d'utilisation (docs/backoffice.md) : ouverture/retour au premier plan, envoyé par
+    // lots toutes les 30 s et flushé tout de suite à la mise en arrière-plan.
+    logEvent("app_open");
+    startEventFlushLoop();
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "background" || state === "inactive") flushEvents();
+    });
+    return () => subscription.remove();
   }, []);
 
   if (!fontsReady) return null;
