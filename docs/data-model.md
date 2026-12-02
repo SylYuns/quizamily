@@ -34,6 +34,20 @@ member_joined_events       -- À AJOUTER (ou dérivé de persons.joined_at + inv
                           -- Une annonce (arrivée, changement d'admin) disparaît une fois vue (2026-12-01) : une lecture
                           -- par compte, même mécanisme que « Ça discute ! » (fact_comment_reads)
 
+-- ===== Retours, suivi d'utilisation, Admin (conçu le 2026-12-02, étape 6 quattuordecies ; détail : backoffice.md) =====
+feedback                   -- À AJOUTER : « Donner mon avis »
+  id, user_id, family_id (famille active, peut être null), type ('bug'|'idee'|'jaime'|'jaimepas'|'autre'), message,
+  screen, app_version, platform, device, created_at,
+  read_at, done_at, admin_note -- gérés depuis l'Admin uniquement
+feedback_survey            -- À AJOUTER : question unique après la 2e révélation (une ligne par compte, unique user_id)
+  user_id, answer ('adore'|'bof'|'pas_trop'|null si « Pas maintenant »), comment, created_at
+app_events                 -- À AJOUTER : journal d'utilisation, JAMAIS de contenu ; purgé au bout de 90 jours (tâche planifiée)
+  id, user_id (null avant connexion), device_id (anonyme, avant connexion), family_id, name, screen,
+  props (jsonb : identifiants et étapes seulement), app_version, platform, created_at
+  -- écrit par la fonction log_events(lot) ; aucune lecture pour les clients
+app_admins                 -- À AJOUTER : comptes gestionnaires de l'appli (Sylvain), ajoutés à la main par SQL ;
+  user_id                  -- illisible pour les clients ; is_app_admin() security definer ; toutes les fonctions admin_… la vérifient
+
 fact_reports               -- À AJOUTER (2026-12-01, étape 6 terdecies) : signalements de souvenirs
   id, family_id, fact_id
   reported_by              -- le membre qui signale : JAMAIS exposé à l'admin (anonyme) ; visible du gestionnaire

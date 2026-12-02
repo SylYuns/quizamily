@@ -619,7 +619,7 @@
       "title": "Reconnexion pendant les 7 jours · « Restaurer mon compte »"
     },
     "Confidentialite.dc.html": {
-      "h": 1230,
+      "h": 1390,
       "w": 390,
       "x": 1100,
       "y": 27284,
@@ -659,6 +659,55 @@
       "x": 3450,
       "y": 27284,
       "title": "Auteur · ton souvenir a été retiré (avec la raison)"
+    },
+    "AvisFormulaire.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 1100,
+      "y": 28814,
+      "title": "Donner mon avis · volet (menu de la famille)"
+    },
+    "AvisMerci.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 1570,
+      "y": 28814,
+      "title": "Donner mon avis · merci"
+    },
+    "AvisQuestion.dc.html": {
+      "h": 844,
+      "w": 390,
+      "x": 2040,
+      "y": 28814,
+      "title": "Question unique après la 2e révélation"
+    },
+    "AdminTableau.dc.html": {
+      "h": 1050,
+      "w": 1280,
+      "x": 1100,
+      "y": 29958,
+      "title": "Admin · tableau de bord (ordinateur)"
+    },
+    "AdminRetours.dc.html": {
+      "h": 860,
+      "w": 1280,
+      "x": 2500,
+      "y": 29958,
+      "title": "Admin · retours des testeurs"
+    },
+    "AdminSignalements.dc.html": {
+      "h": 860,
+      "w": 1280,
+      "x": 1100,
+      "y": 31308,
+      "title": "Admin · signalements"
+    },
+    "AdminListes.dc.html": {
+      "h": 860,
+      "w": 1280,
+      "x": 2500,
+      "y": 31308,
+      "title": "Admin · listes à valider"
     }
   },
   "createdOnFiles": {
@@ -805,6 +854,13 @@
       "text": "B · Confiance : page Confidentialité, signaler un souvenir",
       "x": 1100,
       "y": 26984
+    },
+    "titreRetours": {
+      "kind": "title1",
+      "maxW": 4200,
+      "text": "B · Retours des testeurs, suivi d’utilisation et Admin (ordinateur)",
+      "x": 1100,
+      "y": 28514
     }
   },
   "order": [
@@ -901,7 +957,14 @@
     "AccueilSignalement.dc.html",
     "SouvenirSignale.dc.html",
     "AccueilSignalementGarde.dc.html",
-    "AccueilSouvenirRetire.dc.html"
+    "AccueilSouvenirRetire.dc.html",
+    "AvisFormulaire.dc.html",
+    "AvisMerci.dc.html",
+    "AvisQuestion.dc.html",
+    "AdminTableau.dc.html",
+    "AdminRetours.dc.html",
+    "AdminSignalements.dc.html",
+    "AdminListes.dc.html"
   ],
   "pages": [],
   "title": "Quizamily – Pistes chaleureuses"

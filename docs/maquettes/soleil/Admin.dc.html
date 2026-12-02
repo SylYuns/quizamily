@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Quizamily – Admin</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&amp;family=Nunito:wght@400;600;700;800&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<!-- Partie « Admin » du gestionnaire de l'appli (conçue le 2026-12-02, option A retenue par Sylvain).
+     Dans la version web de l'appli, adresse réservée (ex. /admin), accessible au seul compte « gestionnaire » ; consultée sur ordinateur
+     (format écran large, pas de version téléphone). Données gardées chez nous (Supabase Paris), aucun outil extérieur.
+     page : tableau (indicateurs) | retours | signalements | listes (valeurs ajoutées par les familles, à valider). -->
+<div style="display: flex; width: 1280px; min-height: 860px; background: #FFF8F0; font-family: Nunito, system-ui, sans-serif; color: #3B1F14">
+
+  <!-- ===== Barre latérale ===== -->
+  <aside style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; width: 230px; box-sizing: border-box; padding: 22px 14px; background: linear-gradient(180deg, #FFC98A 0%, #FFA36B 50%, #F48A86 100%)">
+    <span style="display: flex; align-items: center; gap: 10px; padding: 0 8px 18px">
+      <span style="display: flex; padding: 3px; border-radius: 50%; background: #FFFFFF"><dc-import name="Logo" animal="vache" taille="{{ 34 }}" hint-size="34px,34px"></dc-import></span>
+      <span style="display: flex; flex-direction: column">
+        <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 20px; line-height: 1">Quizamily</span>
+        <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #5E2A12">Admin</span>
+      </span>
+    </span>
+    <sc-for list="{{nav}}" as="n" hint-placeholder-count="4">
+      <a href="#" style="{{n.style}}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{n.icone}}"></path></svg>
+        <span style="flex: 1">{{n.titre}}</span>
+        <sc-if value="{{n.badge}}" hint-placeholder-val="{{ false }}">
+          <span style="{{n.badgeStyle}}">{{n.badge}}</span>
+        </sc-if>
+      </a>
+    </sc-for>
+    <span style="margin-top: auto; padding: 12px 10px 0; font-size: 12px; font-weight: 700; line-height: 1.4; color: #5E2A12">Connecté : Sylvain (gestionnaire)<br>Données hébergées à Paris</span>
+  </aside>
+
+  <main style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 18px; padding: 24px 28px 30px">
+    <header style="display: flex; align-items: baseline; gap: 14px">
+      <h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 30px">{{titre}}</h1>
+      <span style="font-size: 14px; font-weight: 700; color: #6E4A3A">{{sousTitre}}</span>
+      <span style="flex: 1"></span>
+      <sc-if value="{{isTableau}}" hint-placeholder-val="{{ true }}">
+        <span style="display: flex; gap: 6px">
+          <sc-for list="{{periodes}}" as="p" hint-placeholder-count="3"><button type="button" style="{{p.style}}">{{p.texte}}</button></sc-for>
+        </span>
+      </sc-if>
+    </header>
+
+    <!-- ================= TABLEAU DE BORD ================= -->
+    <sc-if value="{{isTableau}}" hint-placeholder-val="{{ true }}">
+      <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px">
+        <sc-for list="{{kpis}}" as="k" hint-placeholder-count="6">
+          <div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border: 2px solid #F1E4D2; border-radius: 18px; background: #FFFFFF">
+            <span style="font-size: 12px; font-weight: 800; line-height: 1.3; color: #6E4A3A">{{k.titre}}</span>
+            <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 30px; line-height: 1.05">{{k.valeur}}</span>
+            <span style="{{k.evoStyle}}">{{k.evo}}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+        <section style="display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border: 2px solid #F1E4D2; border-radius: 20px; background: #FFFFFF">
+          <span style="font-size: 15px; font-weight: 800">Taux de réponse à la question de la semaine</span>
+          <svg width="100%" height="150" viewBox="0 0 470 150" preserveAspectRatio="none" aria-label="Taux de réponse par semaine">
+            <line x1="30" y1="20" x2="470" y2="20" stroke="#F1E4D2" stroke-width="1"></line>
+            <line x1="30" y1="70" x2="470" y2="70" stroke="#F1E4D2" stroke-width="1"></line>
+            <line x1="30" y1="120" x2="470" y2="120" stroke="#E2CDB4" stroke-width="1.5"></line>
+            <text x="0" y="24" font-size="11" font-weight="700" fill="#8A6A5A">100 %</text>
+            <text x="6" y="74" font-size="11" font-weight="700" fill="#8A6A5A">50 %</text>
+            <polyline points="{{courbe}}" fill="none" stroke="#C8423A" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></polyline>
+            <sc-for list="{{points}}" as="pt" hint-placeholder-count="8"><circle cx="{{pt.x}}" cy="{{pt.y}}" r="4" fill="#C8423A" stroke="#FFFFFF" stroke-width="2"></circle></sc-for>
+          </svg>
+          <span style="display: flex; justify-content: space-between; padding-left: 30px; font-size: 11px; font-weight: 700; color: #8A6A5A"><sc-for list="{{semaines}}" as="s" hint-placeholder-count="8"><span>{{s}}</span></sc-for></span>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border: 2px solid #F1E4D2; border-radius: 20px; background: #FFFFFF">
+          <span style="font-size: 15px; font-weight: 800">Souvenirs ajoutés par semaine</span>
+          <div style="display: flex; align-items: flex-end; gap: 12px; height: 150px; padding-left: 30px; border-bottom: 1.5px solid #E2CDB4">
+            <sc-for list="{{barres}}" as="b" hint-placeholder-count="8">
+              <span style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 3px; height: 100%">
+                <span style="font-size: 11px; font-weight: 800; color: #5E2A12">{{b.v}}</span>
+                <span style="{{b.style}}"></span>
+              </span>
+            </sc-for>
+          </div>
+          <span style="display: flex; justify-content: space-between; padding-left: 30px; font-size: 11px; font-weight: 700; color: #8A6A5A"><sc-for list="{{semaines}}" as="s" hint-placeholder-count="8"><span>{{s}}</span></sc-for></span>
+        </section>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px">
+        <section style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 2px solid #F1E4D2; border-radius: 20px; background: #FFFFFF">
+          <span style="font-size: 15px; font-weight: 800">Démarrage des familles <span style="font-weight: 700; color: #6E4A3A">— où ça décroche</span></span>
+          <sc-for list="{{entonnoir}}" as="e" hint-placeholder-count="5">
+            <span style="display: flex; align-items: center; gap: 12px">
+              <span style="width: 190px; flex-shrink: 0; font-size: 13px; font-weight: 700">{{e.titre}}</span>
+              <span style="flex: 1; height: 22px; border-radius: 11px; background: #FFF1E2; overflow: hidden"><span style="{{e.style}}"></span></span>
+              <span style="width: 34px; text-align: right; font-size: 14px; font-weight: 800">{{e.n}}</span>
+            </span>
+          </sc-for>
+          <span style="display: flex; gap: 18px; padding-top: 6px; border-top: 2px solid #F6EBDD; font-size: 13px; font-weight: 700; color: #5E2A12">
+            <span><b style="font-weight: 800; color: #3B1F14">82 %</b> des joueurs reviennent la semaine suivante</span>
+            <span><b style="font-weight: 800; color: #3B1F14">65 %</b> sont encore là 4 semaines après</span>
+          </span>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border: 2px solid #F1E4D2; border-radius: 20px; background: #FFFFFF">
+          <span style="font-size: 15px; font-weight: 800">Abandons en cours de route <span style="font-weight: 700; color: #6E4A3A">— journal, 30 jours</span></span>
+          <sc-for list="{{abandons}}" as="a" hint-placeholder-count="3">
+            <span style="display: flex; align-items: flex-start; gap: 10px; padding: 8px 10px; border-radius: 12px; background: #FFF8F0">
+              <span style="flex-shrink: 0; min-width: 28px; padding: 2px 0; border-radius: 9px; background: #FDE3D3; color: #A33A2A; font-size: 13px; font-weight: 800; text-align: center">{{a.n}}</span>
+              <span style="display: flex; flex-direction: column; gap: 1px">
+                <span style="font-size: 13px; font-weight: 800">{{a.titre}}</span>
+                <span style="font-size: 12px; font-weight: 700; color: #6E4A3A">{{a.texte}}</span>
+              </span>
+            </span>
+          </sc-for>
+        </section>
+      </div>
+
+      <section style="display: flex; flex-direction: column; padding: 14px 18px 6px; border: 2px solid #F1E4D2; border-radius: 20px; background: #FFFFFF">
+        <span style="padding-bottom: 8px; font-size: 15px; font-weight: 800">Familles</span>
+        <div style="{{ligneEntete}}"><span>Famille</span><span>Membres actifs</span><span>Réponses cette semaine</span><span>Réserve</span><span>À valider</span><span>Dernière activité</span><span>À surveiller</span></div>
+        <sc-for list="{{familles}}" as="f" hint-placeholder-count="4">
+          <div style="{{f.ligne}}">
+            <span style="font-weight: 800">{{f.nom}}</span><span>{{f.actifs}}</span><span>{{f.reponses}}</span><span>{{f.reserve}}</span><span>{{f.valider}}</span><span>{{f.activite}}</span>
+            <span style="{{f.alerteStyle}}">{{f.alerte}}</span>
+          </div>
+        </sc-for>
+      </section>
+    </sc-if>
+
+    <!-- ================= RETOURS ================= -->
+    <sc-if value="{{isRetours}}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 16px; padding: 12px 18px; border: 2px solid #F1E4D2; border-radius: 18px; background: #FFFFFF">
+        <span style="font-size: 14px; font-weight: 800">«&nbsp;Comment trouves-tu Quizamily jusqu’ici&nbsp;?&nbsp;» <span style="font-weight: 700; color: #6E4A3A">(question unique après la 2e révélation, 14 réponses)</span></span>
+        <span style="flex: 1"></span>
+        <span style="font-size: 15px; font-weight: 800">😀 9</span><span style="font-size: 15px; font-weight: 800">😐 4</span><span style="font-size: 15px; font-weight: 800">🙁 1</span>
+      </div>
+      <span style="display: flex; gap: 8px">
+        <sc-for list="{{filtresRetours}}" as="f" hint-placeholder-count="6"><button type="button" style="{{f.style}}">{{f.texte}}</button></sc-for>
+      </span>
+      <div style="display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 14px; align-items: start">
+        <section style="display: flex; flex-direction: column; border: 2px solid #F1E4D2; border-radius: 20px; background: #FFFFFF; overflow: hidden">
+          <sc-for list="{{retours}}" as="r" hint-placeholder-count="5">
+            <div style="{{r.ligne}}">
+              <span style="{{r.typeStyle}}">{{r.type}}</span>
+              <span style="flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                <span style="font-size: 14px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{r.message}}</span>
+                <span style="font-size: 12px; font-weight: 700; color: #6E4A3A">{{r.meta}}</span>
+              </span>
+              <span style="flex-shrink: 0; font-size: 12px; font-weight: 700; color: #8A6A5A">{{r.quand}}</span>
+              <span style="{{r.pointStyle}}"></span>
+            </div>
+          </sc-for>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 2px solid #F1E4D2; border-radius: 20px; background: #FFFFFF">
+          <span style="display: flex; align-items: center; gap: 8px"><span style="padding: 3px 10px; border-radius: 10px; background: #FDE3D3; color: #A33A2A; font-size: 12px; font-weight: 800">Bug</span><span style="font-size: 12px; font-weight: 700; color: #8A6A5A">il y a 3 h · non lu</span></span>
+          <span style="font-size: 15px; font-weight: 700; line-height: 1.45">«&nbsp;Quand je tourne le téléphone, la carte de la question est coupée et je ne vois plus le bouton Envoyer.&nbsp;»</span>
+          <div style="display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 12px 14px; border-radius: 14px; background: #FFF8F0; font-size: 13px; font-weight: 700">
+            <span style="color: #8A6A5A">Qui</span><span>Odette, famille Chardaire</span>
+            <span style="color: #8A6A5A">Écran</span><span>Répondre</span>
+            <span style="color: #8A6A5A">Appareil</span><span>Android 14 · Samsung A34</span>
+            <span style="color: #8A6A5A">Version</span><span>0.6.2 (web)</span>
+          </div>
+          <textarea placeholder="Note pour moi (pas visible par le testeur)" style="box-sizing: border-box; width: 100%; min-height: 64px; padding: 10px 12px; border: 2px solid #EAD7C0; border-radius: 12px; background: #FFFFFF; font-family: Nunito, sans-serif; font-size: 13px; font-weight: 700; color: #3B1F14; resize: none"></textarea>
+          <span style="display: flex; gap: 8px">
+            <button type="button" style="flex: 1; min-height: 42px; border: none; border-radius: 21px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 14px; font-weight: 800; cursor: pointer">Marquer comme traité</button>
+            <button type="button" style="min-height: 42px; padding: 0 16px; border: 2px solid #D9BFA0; border-radius: 21px; background: transparent; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 14px; font-weight: 800; cursor: pointer">Voir son parcours</button>
+          </span>
+          <span style="font-size: 12px; font-weight: 700; line-height: 1.4; color: #6E4A3A">« Voir son parcours » : les 30 dernières entrées du journal d’utilisation de ce testeur, pour reproduire le bug.</span>
+        </section>
+      </div>
+    </sc-if>
+
+    <!-- ================= SIGNALEMENTS ================= -->
+    <sc-if value="{{isSignalements}}" hint-placeholder-val="{{ false }}">
+      <span style="display: flex; align-items: flex-start; gap: 8px; padding: 10px 14px; border-radius: 14px; background: #FFF1E2; font-size: 13px; font-weight: 700; line-height: 1.4; color: #5E2A12">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8A3A12" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+        <span>Le contenu d’un souvenir signalé n’est visible ici <b style="font-weight: 800">que s’il a été remonté à l’équipe</b> (2 membres ou plus, appel après « Garder », ou 8 jours sans décision), comme promis sur la page Confidentialité. Avant, seuls l’état et la raison apparaissent.</span>
+      </span>
+      <div style="display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 14px; align-items: start">
+        <section style="display: flex; flex-direction: column; border: 2px solid #F1E4D2; border-radius: 20px; background: #FFFFFF; overflow: hidden">
+          <div style="{{ligneEnteteSig}}"><span>État</span><span>Raison</span><span>Famille</span><span>Signalants</span><span>Depuis</span></div>
+          <sc-for list="{{signalements}}" as="s" hint-placeholder-count="4">
+            <div style="{{s.ligne}}">
+              <span style="{{s.etatStyle}}">{{s.etat}}</span><span>{{s.raison}}</span><span>{{s.famille}}</span><span>{{s.n}}</span><span>{{s.depuis}}</span>
+            </div>
+          </sc-for>
+        </section>
+        <section style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 2px solid #F1E4D2; border-radius: 20px; background: #FFFFFF">
+          <span style="display: flex; align-items: center; gap: 8px"><span style="padding: 3px 10px; border-radius: 10px; background: #C8423A; color: #FFFFFF; font-size: 12px; font-weight: 800">Remonté</span><span style="font-size: 12px; font-weight: 700; color: #6E4A3A">2 membres ont signalé · famille Chardaire</span></span>
+          <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; background: #FFF8F0; border-left: 5px solid #E2CDB4">
+            <span style="font-size: 13px; font-weight: 800; color: #6E4A3A">En quelle année Marie a-t-elle pris l’avion pour la première fois&nbsp;?</span>
+            <span style="font-size: 16px; font-weight: 800">1972</span>
+            <span style="font-size: 14px; font-weight: 700; line-height: 1.4; color: #5E2A12">«&nbsp;Elle l’a pris pour aller se faire opérer à Paris, elle n’en a jamais parlé à personne.&nbsp;»</span>
+            <span style="font-size: 12px; font-weight: 700; color: #8A6A5A">Écrit par Lucien · révélé le 22 novembre</span>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700">
+            <span style="font-size: 12px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #6E4A3A">Historique</span>
+            <span>30 nov. · Odette signale : trop intime</span>
+            <span>30 nov. · alerte à l’admin (Sylvain)</span>
+            <span>1er déc. · Bernard signale : trop intime → <b style="font-weight: 800">remonté (2 membres)</b></span>
+          </div>
+          <span style="display: flex; gap: 8px">
+            <button type="button" style="flex: 1; min-height: 42px; border: none; border-radius: 21px; background: #C8423A; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 14px; font-weight: 800; cursor: pointer">Retirer le souvenir</button>
+            <button type="button" style="flex: 1; min-height: 42px; border: 2px solid #D9BFA0; border-radius: 21px; background: transparent; color: #8A3A12; font-family: Nunito, sans-serif; font-size: 14px; font-weight: 800; cursor: pointer">Laisser à la famille</button>
+          </span>
+          <span style="font-size: 12px; font-weight: 700; line-height: 1.4; color: #6E4A3A">Les noms des signalants ne sont visibles qu’ici, jamais par l’admin ni par l’auteur.</span>
+        </section>
+      </div>
+    </sc-if>
+
+    <!-- ================= LISTES À VALIDER ================= -->
+    <sc-if value="{{isListes}}" hint-placeholder-val="{{ false }}">
+      <span style="font-size: 13px; font-weight: 700; line-height: 1.4; color: #5E2A12">Valeurs ajoutées par les familles en répondant ou en créant un souvenir. Validées, elles rejoignent la liste commune proposée à toutes les familles&nbsp;; refusées, elles restent utilisables dans la famille qui les a ajoutées.</span>
+      <section style="display: flex; flex-direction: column; border: 2px solid #F1E4D2; border-radius: 20px; background: #FFFFFF; overflow: hidden">
+        <div style="{{ligneEnteteListe}}"><span>Liste</span><span>Valeur proposée</span><span>Famille</span><span>Utilisée</span><span>Remarque</span><span></span></div>
+        <sc-for list="{{valeurs}}" as="v" hint-placeholder-count="5">
+          <div style="{{v.ligne}}">
+            <span style="font-weight: 800; color: #6E4A3A">{{v.liste}}</span>
+            <span style="font-weight: 800">{{v.valeur}}</span>
+            <span>{{v.famille}}</span>
+            <span>{{v.utilisee}}</span>
+            <span style="{{v.remarqueStyle}}">{{v.remarque}}</span>
+            <span style="display: flex; gap: 6px; justify-content: flex-end">
+              <sc-for list="{{v.actions}}" as="a" hint-placeholder-count="2"><button type="button" style="{{a.style}}">{{a.texte}}</button></sc-for>
+            </span>
+          </div>
+        </sc-for>
+      </section>
+    </sc-if>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"page":{"editor":"enum","default":"tableau","options":["tableau","retours","signalements","listes"]},"$preview":{"width":1280,"height":860}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const page = this.props.page || 'tableau';
+    const navItems = [
+      { id: 'tableau', titre: 'Tableau de bord', icone: 'M4 13h6V4H4zM14 20h6V11h-6zM4 20h6v-3H4zM14 7h6V4h-6z' },
+      { id: 'retours', titre: 'Retours', badge: '4', icone: 'M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z' },
+      { id: 'signalements', titre: 'Signalements', badge: '1', rouge: true, icone: 'M5 21V4M5 4h11l-2 4 2 4H5' },
+      { id: 'listes', titre: 'Listes à valider', badge: '6', icone: 'M9 6h11M9 12h11M9 18h11M4 6l.01 0M4 12l.01 0M4 18l.01 0' },
+    ];
+    const nav = navItems.map(n => ({ ...n, badge: n.badge || '',
+      style: 'display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 12px; border-radius: 14px; font-size: 15px; font-weight: 800; text-decoration: none; color: #3B1F14; ' + (n.id === page ? 'background: #FFF8F0; box-shadow: 0 3px 0 rgba(138,58,18,0.18)' : 'background: transparent'),
+      badgeStyle: 'padding: 0 8px; height: 20px; border-radius: 10px; font-size: 12px; font-weight: 800; line-height: 20px; color: #FFFFFF; background: ' + (n.rouge ? '#C8423A' : '#8A3A12'),
+    }));
+    const titres = { tableau: ['Tableau de bord', 'Période de test · 4 familles, 23 joueurs'], retours: ['Retours des testeurs', '4 non lus'], signalements: ['Signalements', '1 remonté à l’équipe'], listes: ['Listes à valider', '6 valeurs en attente'] };
+    const chip = on => 'min-height: 34px; padding: 0 14px; border-radius: 17px; font-family: Nunito, sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; ' + (on ? 'border: 2px solid #8A3A12; background: #8A3A12; color: #FFFFFF' : 'border: 2px solid #EAD7C0; background: #FFFFFF; color: #5E2A12');
+
+    // ---- tableau
+    const kpis = [
+      { titre: 'Familles actives cette semaine', valeur: '3 / 4', evo: '= sem. passée' },
+      { titre: 'Joueurs actifs cette semaine', valeur: '17 / 23', evo: '+2', up: true },
+      { titre: 'Taux de réponse à la question', valeur: '74 %', evo: '−4 pts', down: true },
+      { titre: 'Souvenirs ajoutés', valeur: '21', evo: '+14', up: true },
+      { titre: 'Réactions et commentaires', valeur: '38', evo: '+9', up: true },
+      { titre: 'Réponses en attente de validation', valeur: '3', evo: 'dont 2 > 4 jours', down: true },
+    ].map(k => ({ ...k, evoStyle: 'font-size: 12px; font-weight: 800; color: ' + (k.up ? '#2F6B45' : k.down ? '#A33A2A' : '#8A6A5A') }));
+    const taux = [55, 62, 71, 68, 75, 70, 78, 74];
+    const pts = taux.map((t, i) => ({ x: 40 + i * 60, y: 120 - t }));
+    const souvenirs = [34, 12, 9, 15, 8, 11, 7, 21];
+    const max = 34;
+    const barres = souvenirs.map(v => ({ v, style: 'width: 100%; max-width: 34px; height: ' + Math.round(v / max * 118) + 'px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #FFA36B, #F48A86)' }));
+    const ent = [['Familles créées', 6], ['Premier souvenir ajouté', 6], ['Première question posée', 5], ['Première révélation', 4], ['Au moins un invité a rejoint', 4]];
+    const entonnoir = ent.map(([titre, n]) => ({ titre, n, style: 'display: block; height: 100%; width: ' + Math.round(n / 6 * 100) + '%; border-radius: 11px; background: linear-gradient(90deg, #FFC98A, #F48A86)' }));
+    const abandons = [
+      { n: 11, titre: 'Ajouter un souvenir', texte: 'Commencé, puis quitté sans enregistrer (souvent au choix du thème)' },
+      { n: 3, titre: 'Créer une famille', texte: 'Arrêt à l’étape 3 « personnes centrales »' },
+      { n: 2, titre: 'Rejoindre une famille', texte: 'Carton d’invitation ouvert, jamais connecté ensuite' },
+    ];
+    const cols = 'display: grid; grid-template-columns: 1.3fr 1fr 1.3fr 0.7fr 0.7fr 1.1fr 1.3fr; gap: 10px; align-items: center; ';
+    const familles = [
+      { nom: 'Chardaire', actifs: '5 / 6', reponses: '80 %', reserve: '14', valider: '1', activite: 'il y a 2 h', alerte: '' },
+      { nom: 'Martin', actifs: '4 / 4', reponses: '100 %', reserve: '22', valider: '0', activite: 'il y a 5 h', alerte: '' },
+      { nom: 'Delatour', actifs: '2 / 3', reponses: '50 %', reserve: '3', valider: '0', activite: 'hier', alerte: 'Réserve presque vide' },
+      { nom: 'Bonnet', actifs: '1 / 5', reponses: '20 %', reserve: '9', valider: '2', activite: 'il y a 9 jours', alerte: 'Famille qui décroche' },
+    ].map((f, i) => ({ ...f, ligne: cols + 'min-height: 42px; padding: 0 2px; border-top: 2px solid #F6EBDD; font-size: 14px; font-weight: 700',
+      alerteStyle: f.alerte ? 'justify-self: start; padding: 3px 10px; border-radius: 10px; background: #FDE3D3; color: #A33A2A; font-size: 12px; font-weight: 800' : 'display: none' }));
+
+    // ---- retours
+    const typeStyle = t => 'flex-shrink: 0; width: 96px; padding: 3px 0; border-radius: 10px; text-align: center; font-size: 12px; font-weight: 800; ' + ({ 'Bug': 'background: #FDE3D3; color: #A33A2A', 'Idée': 'background: #FFF1C9; color: #7A5A00', 'J’aime': 'background: #DDF0E2; color: #2F6B45', 'Je n’aime pas': 'background: #EDE4F7; color: #4A2E7A' }[t] || 'background: #F1E4D2; color: #5E2A12');
+    const retours = [
+      { type: 'Bug', message: 'Quand je tourne le téléphone, la carte de la question est coupée et je ne vois plus le bouton Envoyer.', qui: 'Odette (Chardaire)', ecran: 'Répondre', appareil: 'Android 14', quand: 'il y a 3 h', nonLu: true, sel: true },
+      { type: 'Idée', message: 'Pouvoir ajouter une photo avec le souvenir, Mamie en a plein de l’époque.', qui: 'Lucien (Chardaire)', ecran: 'Ajouter un souvenir', appareil: 'iPhone 13', quand: 'hier', nonLu: true },
+      { type: 'J’aime', message: 'Ma grand-mère a adoré qu’on lui pose les questions au téléphone, on a parlé une heure !', qui: 'Claire (Martin)', ecran: 'Accueil', appareil: 'iPhone 15', quand: 'il y a 2 jours', nonLu: true },
+      { type: 'Je n’aime pas', message: 'Je ne comprends pas comment rattraper les anciennes questions.', qui: 'Paul (Bonnet)', ecran: 'Historique', appareil: 'Android 13', quand: 'il y a 3 jours', nonLu: true },
+      { type: 'Bug', message: 'Le lien d’invitation ne marchait plus, il a fallu que Sylvain en refasse un.', qui: 'Jeanne (Delatour)', ecran: 'Rejoindre', appareil: 'Windows · Chrome', quand: 'il y a 6 jours' },
+    ].map(r => ({ ...r, typeStyle: typeStyle(r.type), meta: r.qui + ' · écran ' + r.ecran + ' · ' + r.appareil,
+      ligne: 'display: flex; align-items: center; gap: 12px; min-height: 58px; padding: 6px 16px; border-bottom: 2px solid #F6EBDD; ' + (r.sel ? 'background: #FFF1E2' : ''),
+      pointStyle: r.nonLu ? 'flex-shrink: 0; width: 9px; height: 9px; border-radius: 5px; background: #C8423A' : 'flex-shrink: 0; width: 9px; height: 9px' }));
+    const filtresRetours = ['Tous', 'Non lus (4)', 'Bugs', 'Idées', 'J’aime', 'Je n’aime pas'].map((texte, i) => ({ texte, style: chip(i === 1) }));
+
+    // ---- signalements
+    const sigCols = 'display: grid; grid-template-columns: 1.4fr 1.3fr 1fr 0.8fr 1fr; gap: 10px; align-items: center; ';
+    const etatStyle = e => 'justify-self: start; padding: 3px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; ' + ({ 'Remonté': 'background: #C8423A; color: #FFFFFF', 'Chez l’admin': 'background: #FFF1C9; color: #7A5A00', 'Gardé': 'background: #F1E4D2; color: #5E2A12', 'Retiré': 'background: #DDF0E2; color: #2F6B45' }[e]);
+    const signalements = [
+      { etat: 'Remonté', raison: 'Trop intime', famille: 'Chardaire', n: '2', depuis: '2 jours', sel: true },
+      { etat: 'Chez l’admin', raison: 'Blessant ou offensant', famille: 'Bonnet', n: '1', depuis: '3 jours (remonte dans 5)' },
+      { etat: 'Gardé', raison: 'Autre', famille: 'Martin', n: '1', depuis: '12 jours' },
+      { etat: 'Retiré', raison: 'Trop intime', famille: 'Delatour', n: '1', depuis: '15 jours' },
+    ].map(s => ({ ...s, etatStyle: etatStyle(s.etat), ligne: sigCols + 'min-height: 50px; padding: 0 16px; border-top: 2px solid #F6EBDD; font-size: 14px; font-weight: 700; ' + (s.sel ? 'background: #FFF1E2' : '') }));
+
+    // ---- listes
+    const lCols = 'display: grid; grid-template-columns: 0.9fr 1.4fr 0.9fr 0.7fr 1.6fr 1.6fr; gap: 10px; align-items: center; ';
+    const btn = (texte, kind) => ({ texte, style: 'min-height: 32px; padding: 0 12px; border-radius: 16px; font-family: Nunito, sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; ' + (kind === 'ok' ? 'border: none; background: #3F8F5A; color: #FFFFFF' : kind === 'fusion' ? 'border: none; background: #8A3A12; color: #FFFFFF' : 'border: 2px solid #D9BFA0; background: transparent; color: #8A3A12') });
+    const valeurs = [
+      { liste: 'Artistes', valeur: 'Les Frères Jacques', famille: 'Chardaire', utilisee: '2 fois', remarque: '', actions: [btn('Valider', 'ok'), btn('Refuser')] },
+      { liste: 'Artistes', valeur: 'Brasens', famille: 'Bonnet', utilisee: '1 fois', remarque: 'Proche de « Georges Brassens »', warn: true, actions: [btn('Fusionner', 'fusion'), btn('Refuser')] },
+      { liste: 'Films', valeur: 'La grande vadrouille', famille: 'Martin', utilisee: '1 fois', remarque: 'Existe déjà : « La Grande Vadrouille » (1966)', warn: true, actions: [btn('Fusionner', 'fusion'), btn('Refuser')] },
+      { liste: 'Pays', valeur: 'Corse', famille: 'Delatour', utilisee: '1 fois', remarque: 'Région, pas un pays', warn: true, actions: [btn('Valider', 'ok'), btn('Refuser')] },
+      { liste: 'Métiers', valeur: 'Garde-barrière', famille: 'Chardaire', utilisee: '1 fois', remarque: '', actions: [btn('Valider', 'ok'), btn('Refuser')] },
+      { liste: 'Instruments', valeur: 'Accordéon diatonique', famille: 'Martin', utilisee: '1 fois', remarque: 'Proche de « Accordéon »', warn: true, actions: [btn('Valider', 'ok'), btn('Fusionner', 'fusion')] },
+    ].map(v => ({ ...v, ligne: lCols + 'min-height: 52px; padding: 0 16px; border-top: 2px solid #F6EBDD; font-size: 14px; font-weight: 700',
+      remarqueStyle: 'font-size: 12px; font-weight: 800; color: #A33A2A' }));
+
+    return {
+      nav, titre: titres[page][0], sousTitre: titres[page][1],
+      isTableau: page === 'tableau', isRetours: page === 'retours', isSignalements: page === 'signalements', isListes: page === 'listes',
+      periodes: ['Cette semaine', '30 jours', 'Depuis le début'].map((texte, i) => ({ texte, style: chip(i === 0) })),
+      kpis, courbe: pts.map(p => p.x + ',' + p.y).join(' '), points: pts, semaines: ['S41', 'S42', 'S43', 'S44', 'S45', 'S46', 'S47', 'S48'],
+      barres, entonnoir, abandons, familles,
+      ligneEntete: cols + 'padding: 0 2px 8px; font-size: 12px; font-weight: 800; color: #8A6A5A',
+      retours, filtresRetours,
+      signalements, ligneEnteteSig: sigCols + 'padding: 12px 16px 8px; font-size: 12px; font-weight: 800; color: #8A6A5A',
+      valeurs, ligneEnteteListe: lCols + 'padding: 12px 16px 8px; font-size: 12px; font-weight: 800; color: #8A6A5A',
+    };
+  }
+}
+</script>
+</body>
+</html>

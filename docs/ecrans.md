@@ -766,3 +766,12 @@ Ouverte par les liens ci-dessus et depuis Mon compte. En-tête « Tes souvenirs 
 - **Décision de l'admin** (`SouvenirSignale`) : le souvenir en entier (auteur, date de révélation), « Signalé : c'est trop intime — Hier, par un membre de la famille (anonyme). Sans décision de ta part d'ici 8 jours, l'équipe Quizamily sera alertée. », puis « Retirer le souvenir » (« Il disparaît pour toute la famille. Lucien est prévenu, avec la raison. ») ou « Garder le souvenir » (« Le signalement est classé. Celui qui l'a fait pourra demander à l'équipe Quizamily de regarder. »).
 - **Vue du signalant si l'admin garde** (`AccueilSignalementGarde`) et **vue de l'auteur si retiré** (`AccueilSouvenirRetire`) : cartes sur l'accueil (nouveaux paramètres `garde` et `retire` de `AccueilEmbleme`).
 - **Texte de la page Confidentialité** (Sylvain) : « Tout membre peut signaler un souvenir qu'il juge blessant, offensant ou trop intime, de manière anonyme. L'admin de la famille peut alors décider de le retirer. Si un souvenir est signalé plusieurs fois, ou si l'admin le garde malgré tout, l'équipe Quizamily peut être alertée. »
+
+## 15. Retours des testeurs, suivi d'utilisation et Admin (maquetté le 2026-12-02)
+
+Spécification complète, indicateurs et règles de sécurité : **`docs/backoffice.md`**. Maquettes : `Avis` (`AvisFormulaire`, `AvisMerci`, `AvisQuestion`) et `Admin` (`AdminTableau`, `AdminRetours`, `AdminSignalements`, `AdminListes`, format ordinateur 1280 px).
+
+- **« Donner mon avis »** dans le menu de la famille (au-dessus de « Mon compte », en brun avec une bulle) et dans le menu du choix de famille.
+- **Question unique** « Comment trouves-tu Quizamily jusqu'ici ? » après la 2e révélation du compte, une seule fois.
+- **Page Confidentialité** : nouvelle carte « Mesurer pour améliorer » (texte proposé, voir `backoffice.md`).
+- **Admin** : partie réservée de la version web, sur ordinateur (tableau de bord, retours, signalements, listes à valider).
