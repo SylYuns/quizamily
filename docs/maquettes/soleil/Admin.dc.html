@@ -162,7 +162,7 @@ body{margin:0}
           <span style="display: flex; align-items: center; gap: 8px"><span style="padding: 3px 10px; border-radius: 10px; background: #FDE3D3; color: #A33A2A; font-size: 12px; font-weight: 800">Bug</span><span style="font-size: 12px; font-weight: 700; color: #8A6A5A">il y a 3 h · non lu</span></span>
           <span style="font-size: 15px; font-weight: 700; line-height: 1.45">«&nbsp;Quand je tourne le téléphone, la carte de la question est coupée et je ne vois plus le bouton Envoyer.&nbsp;»</span>
           <div style="display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; padding: 12px 14px; border-radius: 14px; background: #FFF8F0; font-size: 13px; font-weight: 700">
-            <span style="color: #8A6A5A">Qui</span><span>Odette, famille Chardaire</span>
+            <span style="color: #8A6A5A">Qui</span><span>Odette, famille Dupont</span>
             <span style="color: #8A6A5A">Écran</span><span>Répondre</span>
             <span style="color: #8A6A5A">Appareil</span><span>Android 14 · Samsung A34</span>
             <span style="color: #8A6A5A">Version</span><span>0.6.2 (web)</span>
@@ -193,7 +193,7 @@ body{margin:0}
           </sc-for>
         </section>
         <section style="display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 2px solid #F1E4D2; border-radius: 20px; background: #FFFFFF">
-          <span style="display: flex; align-items: center; gap: 8px"><span style="padding: 3px 10px; border-radius: 10px; background: #C8423A; color: #FFFFFF; font-size: 12px; font-weight: 800">Remonté</span><span style="font-size: 12px; font-weight: 700; color: #6E4A3A">2 membres ont signalé · famille Chardaire</span></span>
+          <span style="display: flex; align-items: center; gap: 8px"><span style="padding: 3px 10px; border-radius: 10px; background: #C8423A; color: #FFFFFF; font-size: 12px; font-weight: 800">Remonté</span><span style="font-size: 12px; font-weight: 700; color: #6E4A3A">2 membres ont signalé · famille Dupont</span></span>
           <div style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; background: #FFF8F0; border-left: 5px solid #E2CDB4">
             <span style="font-size: 13px; font-weight: 800; color: #6E4A3A">En quelle année Marie a-t-elle pris l’avion pour la première fois&nbsp;?</span>
             <span style="font-size: 16px; font-weight: 800">1972</span>
@@ -277,7 +277,7 @@ class Component extends DCLogic {
     ];
     const cols = 'display: grid; grid-template-columns: 1.3fr 1fr 1.3fr 0.7fr 0.7fr 1.1fr 1.3fr; gap: 10px; align-items: center; ';
     const familles = [
-      { nom: 'Chardaire', actifs: '5 / 6', reponses: '80 %', reserve: '14', valider: '1', activite: 'il y a 2 h', alerte: '' },
+      { nom: 'Dupont', actifs: '5 / 6', reponses: '80 %', reserve: '14', valider: '1', activite: 'il y a 2 h', alerte: '' },
       { nom: 'Martin', actifs: '4 / 4', reponses: '100 %', reserve: '22', valider: '0', activite: 'il y a 5 h', alerte: '' },
       { nom: 'Delatour', actifs: '2 / 3', reponses: '50 %', reserve: '3', valider: '0', activite: 'hier', alerte: 'Réserve presque vide' },
       { nom: 'Bonnet', actifs: '1 / 5', reponses: '20 %', reserve: '9', valider: '2', activite: 'il y a 9 jours', alerte: 'Famille qui décroche' },
@@ -287,8 +287,8 @@ class Component extends DCLogic {
     // ---- retours
     const typeStyle = t => 'flex-shrink: 0; width: 96px; padding: 3px 0; border-radius: 10px; text-align: center; font-size: 12px; font-weight: 800; ' + ({ 'Bug': 'background: #FDE3D3; color: #A33A2A', 'Idée': 'background: #FFF1C9; color: #7A5A00', 'J’aime': 'background: #DDF0E2; color: #2F6B45', 'Je n’aime pas': 'background: #EDE4F7; color: #4A2E7A' }[t] || 'background: #F1E4D2; color: #5E2A12');
     const retours = [
-      { type: 'Bug', message: 'Quand je tourne le téléphone, la carte de la question est coupée et je ne vois plus le bouton Envoyer.', qui: 'Odette (Chardaire)', ecran: 'Répondre', appareil: 'Android 14', quand: 'il y a 3 h', nonLu: true, sel: true },
-      { type: 'Idée', message: 'Pouvoir ajouter une photo avec le souvenir, Mamie en a plein de l’époque.', qui: 'Lucien (Chardaire)', ecran: 'Ajouter un souvenir', appareil: 'iPhone 13', quand: 'hier', nonLu: true },
+      { type: 'Bug', message: 'Quand je tourne le téléphone, la carte de la question est coupée et je ne vois plus le bouton Envoyer.', qui: 'Odette (Dupont)', ecran: 'Répondre', appareil: 'Android 14', quand: 'il y a 3 h', nonLu: true, sel: true },
+      { type: 'Idée', message: 'Pouvoir ajouter une photo avec le souvenir, Mamie en a plein de l’époque.', qui: 'Lucien (Dupont)', ecran: 'Ajouter un souvenir', appareil: 'iPhone 13', quand: 'hier', nonLu: true },
       { type: 'J’aime', message: 'Ma grand-mère a adoré qu’on lui pose les questions au téléphone, on a parlé une heure !', qui: 'Claire (Martin)', ecran: 'Accueil', appareil: 'iPhone 15', quand: 'il y a 2 jours', nonLu: true },
       { type: 'Je n’aime pas', message: 'Je ne comprends pas comment rattraper les anciennes questions.', qui: 'Paul (Bonnet)', ecran: 'Historique', appareil: 'Android 13', quand: 'il y a 3 jours', nonLu: true },
       { type: 'Bug', message: 'Le lien d’invitation ne marchait plus, il a fallu que Sylvain en refasse un.', qui: 'Jeanne (Delatour)', ecran: 'Rejoindre', appareil: 'Windows · Chrome', quand: 'il y a 6 jours' },
@@ -301,7 +301,7 @@ class Component extends DCLogic {
     const sigCols = 'display: grid; grid-template-columns: 1.4fr 1.3fr 1fr 0.8fr 1fr; gap: 10px; align-items: center; ';
     const etatStyle = e => 'justify-self: start; padding: 3px 10px; border-radius: 10px; font-size: 12px; font-weight: 800; ' + ({ 'Remonté': 'background: #C8423A; color: #FFFFFF', 'Chez l’admin': 'background: #FFF1C9; color: #7A5A00', 'Gardé': 'background: #F1E4D2; color: #5E2A12', 'Retiré': 'background: #DDF0E2; color: #2F6B45' }[e]);
     const signalements = [
-      { etat: 'Remonté', raison: 'Trop intime', famille: 'Chardaire', n: '2', depuis: '2 jours', sel: true },
+      { etat: 'Remonté', raison: 'Trop intime', famille: 'Dupont', n: '2', depuis: '2 jours', sel: true },
       { etat: 'Chez l’admin', raison: 'Blessant ou offensant', famille: 'Bonnet', n: '1', depuis: '3 jours (remonte dans 5)' },
       { etat: 'Gardé', raison: 'Autre', famille: 'Martin', n: '1', depuis: '12 jours' },
       { etat: 'Retiré', raison: 'Trop intime', famille: 'Delatour', n: '1', depuis: '15 jours' },
@@ -311,11 +311,11 @@ class Component extends DCLogic {
     const lCols = 'display: grid; grid-template-columns: 0.9fr 1.4fr 0.9fr 0.7fr 1.6fr 1.6fr; gap: 10px; align-items: center; ';
     const btn = (texte, kind) => ({ texte, style: 'min-height: 32px; padding: 0 12px; border-radius: 16px; font-family: Nunito, sans-serif; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; ' + (kind === 'ok' ? 'border: none; background: #3F8F5A; color: #FFFFFF' : kind === 'fusion' ? 'border: none; background: #8A3A12; color: #FFFFFF' : 'border: 2px solid #D9BFA0; background: transparent; color: #8A3A12') });
     const valeurs = [
-      { liste: 'Artistes', valeur: 'Les Frères Jacques', famille: 'Chardaire', utilisee: '2 fois', remarque: '', actions: [btn('Valider', 'ok'), btn('Refuser')] },
+      { liste: 'Artistes', valeur: 'Les Frères Jacques', famille: 'Dupont', utilisee: '2 fois', remarque: '', actions: [btn('Valider', 'ok'), btn('Refuser')] },
       { liste: 'Artistes', valeur: 'Brasens', famille: 'Bonnet', utilisee: '1 fois', remarque: 'Proche de « Georges Brassens »', warn: true, actions: [btn('Fusionner', 'fusion'), btn('Refuser')] },
       { liste: 'Films', valeur: 'La grande vadrouille', famille: 'Martin', utilisee: '1 fois', remarque: 'Existe déjà : « La Grande Vadrouille » (1966)', warn: true, actions: [btn('Fusionner', 'fusion'), btn('Refuser')] },
       { liste: 'Pays', valeur: 'Corse', famille: 'Delatour', utilisee: '1 fois', remarque: 'Région, pas un pays', warn: true, actions: [btn('Valider', 'ok'), btn('Refuser')] },
-      { liste: 'Métiers', valeur: 'Garde-barrière', famille: 'Chardaire', utilisee: '1 fois', remarque: '', actions: [btn('Valider', 'ok'), btn('Refuser')] },
+      { liste: 'Métiers', valeur: 'Garde-barrière', famille: 'Dupont', utilisee: '1 fois', remarque: '', actions: [btn('Valider', 'ok'), btn('Refuser')] },
       { liste: 'Instruments', valeur: 'Accordéon diatonique', famille: 'Martin', utilisee: '1 fois', remarque: 'Proche de « Accordéon »', warn: true, actions: [btn('Valider', 'ok'), btn('Fusionner', 'fusion')] },
     ].map(v => ({ ...v, ligne: lCols + 'min-height: 52px; padding: 0 16px; border-top: 2px solid #F6EBDD; font-size: 14px; font-weight: 700',
       remarqueStyle: 'font-size: 12px; font-weight: 800; color: #A33A2A' }));

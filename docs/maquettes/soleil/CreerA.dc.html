@@ -45,7 +45,7 @@ body{margin:0}
           <input type="text" value="Sylvain" style="{{input}}">
         </label>
         <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 800; color: #6E4A3A">Nom
-          <input type="text" value="Chardaire" style="{{input}}">
+          <input type="text" value="Dupont" style="{{input}}">
         </label>
         <span style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 800; color: #6E4A3A">Tu es
           <span style="display: flex; gap: 10px">
@@ -64,7 +64,7 @@ body{margin:0}
       <div style="{{doneTile}}">
         <span style="{{rondM}}">M<span style="{{star}}"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.2 1.3-6.6L2.5 9.3l6.6-.8z"></path></svg></span></span>
         <span style="display: flex; flex-direction: column; flex: 1">
-          <span style="font-size: 17px; font-weight: 800">Marie Chardaire</span>
+          <span style="font-size: 17px; font-weight: 800">Marie Dupont</span>
           <span style="font-size: 14px; font-weight: 700; color: #6E4A3A">Ta grand-mère</span>
         </span>
         <span style="font-size: 14px; font-weight: 800; color: #8A3A12">✎ Modifier</span>
@@ -72,7 +72,7 @@ body{margin:0}
       <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 26px; background: #FFF4E8; border: 3px solid #8A3A12; box-shadow: 0 6px 0 rgba(138,58,18,0.25)">
         <span style="display: flex; gap: 10px">
           <input type="text" value="Jean" aria-label="Prénom" style="{{inputHalf}}">
-          <input type="text" value="Chardaire" aria-label="Nom" style="{{inputHalf}}">
+          <input type="text" value="Dupont" aria-label="Nom" style="{{inputHalf}}">
         </span>
         <span style="display: flex; gap: 10px">
           <button type="button" style="{{chipOff}}">une femme</button>
@@ -108,7 +108,7 @@ body{margin:0}
       <section style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 26px; background: #FFF4E8; border: 3px solid #8A3A12; box-shadow: 0 6px 0 rgba(138,58,18,0.25)">
         <span style="display: flex; gap: 10px">
           <input type="text" value="Pierre" aria-label="Prénom" style="{{inputHalf}}">
-          <input type="text" value="Chardaire" aria-label="Nom" style="{{inputHalf}}">
+          <input type="text" value="Dupont" aria-label="Nom" style="{{inputHalf}}">
         </span>
         <span style="display: flex; gap: 10px">
           <button type="button" style="{{chipOff}}">une femme</button>
@@ -131,7 +131,7 @@ body{margin:0}
           <dc-import name="Logo" animal="vache" taille="{{ 96 }}" hint-size="96px,96px"></dc-import>
           <span style="position: absolute; left: 50%; bottom: -15px; transform: translateX(-50%); padding: 0 9px; border-radius: 10px; border: 2px solid #FFFFFF; background: #3B1F14; color: #FFFFFF; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 16px; line-height: 22px; letter-spacing: 0.04em">CH</span>
         </span>
-        <span style="margin-top: 12px; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 28px; line-height: 1.1">La famille Chardaire est prête !</span>
+        <span style="margin-top: 12px; font-family: Fredoka, Nunito, sans-serif; font-weight: 600; font-size: 28px; line-height: 1.1">La famille Dupont est prête !</span>
         <span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; color: #5E2A12">
           <span style="display: flex">
             <sc-for list="{{faces}}" as="f" hint-placeholder-count="6">
@@ -186,8 +186,8 @@ class Component extends DCLogic {
       star: 'position: absolute; right: -6px; bottom: -6px; display: flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 11px; border: 2px solid #FFFFFF; background: #8A3A12; color: #FFD66B; box-sizing: border-box',
       doneTile: 'display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 22px; background: rgba(255,244,232,0.8); border: 2px solid #FFFFFF',
       kids: [
-        { letter: 'O', name: 'Odette Chardaire', detail: 'Fille de Marie et Jean', rond: rond('orange', 46) },
-        { letter: 'B', name: 'Bernard Chardaire', detail: 'Fils de Marie et Jean', rond: rond('menthe', 46) },
+        { letter: 'O', name: 'Odette Dupont', detail: 'Fille de Marie et Jean', rond: rond('orange', 46) },
+        { letter: 'B', name: 'Bernard Dupont', detail: 'Fils de Marie et Jean', rond: rond('menthe', 46) },
       ],
       addBtn: 'min-height: 50px; border: 2px dashed #8A3A12; border-radius: 25px; background: rgba(255,244,232,0.35); color: #8A3A12; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer',
       nextBtn: 'margin-top: auto; min-height: 54px; border: none; border-radius: 27px; background: #8A3A12; color: #FFFFFF; font-family: Nunito, sans-serif; font-size: 17px; font-weight: 800; cursor: pointer; box-shadow: 0 5px 0 #5E260B',
