@@ -55,9 +55,9 @@ app_events                 -- fait le 2026-12-02 : journal d'utilisation, JAMAIS
   -- écrit par la fonction log_events(p_events, p_device_id) ; refuse tout événement ou champ de props hors de la
   -- liste validée le 2026-12-02 (docs/backoffice.md) ; aucune lecture pour les clients ; tâche planifiée quotidienne
   -- purge_old_app_events() (purge-app-events)
-app_admins                 -- fait le 2026-12-02 : comptes gestionnaires de l'appli (Sylvain), ajoutés à la main par SQL ;
+app_admins                 -- fait le 2026-12-02 : comptes gestionnaires de l'appli, ajoutés à la main par SQL ;
   user_id                  -- illisible pour les clients ; is_app_admin() security definer ; toutes les fonctions admin_… la vérifient
-                            -- Sylvain pas encore ajouté : son compte réel sur le projet Paris attend que le SMTP soit branché
+                            -- Sylvain ajouté le 2026-12-04 (SMTP branché, vrai compte créé)
 
 -- « Questions phares » (2026-12-02, ecrans.md, Créer un fait) : fonction get_popular_templates(person_id) security definer,
 -- renvoie les 10 modèles les plus SAISIS (count(facts) par modèle, toutes familles) parmi ceux encore à renseigner pour la
