@@ -9,15 +9,11 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { Path, Svg } from "react-native-svg";
 
+import { BrandRow, GHOST_QUESTION, QUESTION_TEXT, SAMPLE_ANSWERS, loginStyles } from "@/components/login-visuals";
 import { FONTS, RADIUS, S, solidShadow } from "@/constants/soleil";
 import { supabase } from "@/lib/supabase";
 
 type SendStatus = "idle" | "sending" | "sent" | "error";
-
-const SAMPLE_ANSWERS = [
-  { letter: "O", text: "Au bal du village", bg: "#F7A06A", fg: "#4A1E06" },
-  { letter: "L", text: "À l'usine, à Lyon", bg: "#B9A3E3", fg: "#2E1A5C" },
-] as const;
 
 export function LoginForm({ redirectTo }: { redirectTo?: string }) {
   const [email, setEmail] = useState("");
@@ -43,14 +39,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
 
   return (
     <View style={{ gap: 22, width: "100%" }}>
-      <View style={styles.brandRow}>
-        <View style={styles.questionBadge}>
-          <Text style={styles.questionBadgeText}>?</Text>
-        </View>
-        <Text style={styles.brandText}>
-          <Text style={{ color: S.action }}>Quiz</Text>amily
-        </Text>
-      </View>
+      <BrandRow />
 
       {status === "sent" ? (
         <SentCard email={email.trim()} onResend={sendMagicLink} onChangeEmail={() => setStatus("idle")} />
@@ -82,40 +71,40 @@ function FormCard({
 }) {
   return (
     <>
-      <View style={styles.questionCard}>
-        <View pointerEvents="none" style={[styles.decorDisc, styles.sunOuter]} />
-        <View pointerEvents="none" style={[styles.decorDisc, styles.sunInner]} />
-        <Text style={styles.questionLabel}>Question de la semaine</Text>
-        <Text style={styles.questionText}>Où Mamie Marie a-t-elle rencontré Papi Jean ?</Text>
+      <View style={loginStyles.questionCard}>
+        <View pointerEvents="none" style={[loginStyles.decorDisc, loginStyles.sunOuter]} />
+        <View pointerEvents="none" style={[loginStyles.decorDisc, loginStyles.sunInner]} />
+        <Text style={loginStyles.questionLabel}>Question de la semaine</Text>
+        <Text style={loginStyles.questionText}>{QUESTION_TEXT}</Text>
         <View style={{ gap: 8, marginTop: 4 }}>
           {SAMPLE_ANSWERS.map((a) => (
-            <View key={a.letter} style={styles.answerRow}>
-              <View style={[styles.answerRond, { backgroundColor: a.bg }]}>
-                <Text style={[styles.answerRondText, { color: a.fg }]}>{a.letter}</Text>
+            <View key={a.letter} style={loginStyles.answerRow}>
+              <View style={[loginStyles.answerRond, { backgroundColor: a.bg }]}>
+                <Text style={[loginStyles.answerRondText, { color: a.fg }]}>{a.letter}</Text>
               </View>
-              <View style={styles.answerBubble}>
-                <Text style={styles.answerBubbleText}>{a.text}</Text>
+              <View style={loginStyles.answerBubble}>
+                <Text style={loginStyles.answerBubbleText}>{a.text}</Text>
               </View>
             </View>
           ))}
-          <View style={styles.answerRow}>
-            <View style={[styles.answerRond, { backgroundColor: S.sun }]}>
-              <Text style={[styles.answerRondText, { color: "#5A3A00" }]}>?</Text>
+          <View style={loginStyles.answerRow}>
+            <View style={[loginStyles.answerRond, { backgroundColor: S.sun }]}>
+              <Text style={[loginStyles.answerRondText, { color: "#5A3A00" }]}>?</Text>
             </View>
-            <View style={styles.answerBubbleGhost}>
-              <Text style={styles.answerBubbleGhostText}>Et toi, tu dirais quoi ?</Text>
+            <View style={loginStyles.answerBubbleGhost}>
+              <Text style={loginStyles.answerBubbleGhostText}>{GHOST_QUESTION}</Text>
             </View>
           </View>
         </View>
       </View>
 
-      <Text style={styles.explain}>
+      <Text style={loginStyles.explain}>
         Chaque semaine, une question sur quelqu&apos;un de la famille. Dimanche, on découvre la réponse… et
         l&apos;histoire qui va avec.
       </Text>
 
-      <View style={styles.formCard}>
-        <Text style={styles.inputLabel}>Ton adresse e-mail</Text>
+      <View style={loginStyles.formCard}>
+        <Text style={loginStyles.inputLabel}>Ton adresse e-mail</Text>
         <TextInput
           value={email}
           onChangeText={onChangeEmail}
@@ -123,16 +112,16 @@ function FormCard({
           autoCapitalize="none"
           autoComplete="email"
           keyboardType="email-address"
-          style={styles.input}
+          style={loginStyles.input}
         />
         <Pressable
           onPress={onSubmit}
           disabled={status === "sending" || email.trim().length === 0}
-          style={[styles.primaryButton, (status === "sending" || email.trim().length === 0) && { opacity: 0.6 }]}
+          style={[loginStyles.primaryButton, (status === "sending" || email.trim().length === 0) && { opacity: 0.6 }]}
         >
-          <Text style={styles.primaryButtonText}>{status === "sending" ? "Envoi…" : "Entrer dans le jeu"}</Text>
+          <Text style={loginStyles.primaryButtonText}>{status === "sending" ? "Envoi…" : "Entrer dans le jeu"}</Text>
         </Pressable>
-        <Text style={styles.formFootnote}>On t&apos;envoie un lien par e-mail, sans mot de passe.</Text>
+        <Text style={loginStyles.formFootnote}>On t&apos;envoie un lien par e-mail, sans mot de passe.</Text>
         {status === "error" && <Text style={styles.errorText}>{errorMessage}</Text>}
       </View>
     </>
@@ -151,8 +140,8 @@ function SentCard({
   return (
     <>
       <View style={styles.sentCard}>
-        <View pointerEvents="none" style={[styles.decorDisc, styles.moonLight]} />
-        <View pointerEvents="none" style={[styles.decorDisc, styles.moonShadow]} />
+        <View pointerEvents="none" style={styles.moonLight} />
+        <View pointerEvents="none" style={styles.moonShadow} />
         <Text style={styles.sentLabel}>Presque !</Text>
         <Text style={styles.sentTitle}>Regarde tes e-mails</Text>
         <Text style={styles.sentBody}>
@@ -180,96 +169,9 @@ function SentCard({
 }
 
 const styles = StyleSheet.create({
-  brandRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, marginBottom: 6 },
-  questionBadge: {
-    width: 62,
-    height: 62,
-    borderRadius: 31,
-    borderWidth: 4,
-    borderColor: S.cream,
-    backgroundColor: S.sun,
-    alignItems: "center",
-    justifyContent: "center",
-    transform: [{ rotate: "-8deg" }],
-    ...solidShadow("rgba(138,58,18,0.25)", 4),
-  },
-  questionBadgeText: { fontFamily: FONTS.title, fontSize: 36, color: "#8A3A12" },
-  brandText: { fontFamily: FONTS.title, fontSize: 52, lineHeight: 54, letterSpacing: -0.5, color: S.ink },
+  moonLight: { position: "absolute", top: 18, right: 30, width: 46, height: 46, borderRadius: 23, backgroundColor: S.sun, opacity: 0.9 },
+  moonShadow: { position: "absolute", top: 12, right: 18, width: 46, height: 46, borderRadius: 23, backgroundColor: S.waiting },
 
-  decorDisc: { position: "absolute" },
-  sunOuter: { top: -46, right: -40, width: 150, height: 150, borderRadius: 75, backgroundColor: S.sun, opacity: 0.22 },
-  sunInner: { top: -12, right: -6, width: 82, height: 82, borderRadius: 41, backgroundColor: S.sun, opacity: 0.35 },
-  moonLight: { top: 18, right: 30, width: 46, height: 46, borderRadius: 23, backgroundColor: S.sun, opacity: 0.9 },
-  moonShadow: { top: 12, right: 18, width: 46, height: 46, borderRadius: 23, backgroundColor: S.waiting },
-
-  questionCard: {
-    padding: 20,
-    paddingTop: 22,
-    borderRadius: RADIUS.card,
-    backgroundColor: S.action,
-    overflow: "hidden",
-    gap: 12,
-    transform: [{ rotate: "-1.5deg" }],
-    ...solidShadow(S.actionShadow),
-  },
-  questionLabel: {
-    fontSize: 13,
-    fontFamily: FONTS.bodyHeavy,
-    letterSpacing: 1.3,
-    textTransform: "uppercase",
-    color: S.actionSoft,
-  },
-  questionText: { fontFamily: FONTS.titleMedium, fontSize: 25, lineHeight: 28, color: S.white },
-  answerRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-  answerRond: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
-    borderWidth: 2,
-    borderColor: S.white,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  answerRondText: { fontFamily: FONTS.titleMedium, fontSize: 16 },
-  answerBubble: { paddingVertical: 7, paddingHorizontal: 14, borderRadius: 16, borderBottomLeftRadius: 4, backgroundColor: S.cream },
-  answerBubbleText: { fontFamily: FONTS.bodyHeavy, fontSize: 15, color: S.ink },
-  answerBubbleGhost: {
-    paddingVertical: 7,
-    paddingHorizontal: 14,
-    borderRadius: 16,
-    borderBottomLeftRadius: 4,
-    borderWidth: 2,
-    borderColor: "rgba(255,227,207,0.6)",
-    borderStyle: "dashed",
-    backgroundColor: "rgba(255,255,255,0.14)",
-  },
-  answerBubbleGhostText: { fontFamily: FONTS.bodyHeavy, fontSize: 15, color: S.actionSoft },
-
-  explain: { paddingHorizontal: 6, fontSize: 17, lineHeight: 22, fontFamily: FONTS.bodyBold, color: S.inkOnGround },
-
-  formCard: { gap: 12, padding: 20, borderRadius: RADIUS.card, backgroundColor: S.cream, ...solidShadow() },
-  inputLabel: { fontSize: 14, fontFamily: FONTS.bodyHeavy, color: S.inkSoft },
-  input: {
-    height: 52,
-    paddingHorizontal: 16,
-    borderWidth: 2,
-    borderColor: "#EAD9BD",
-    borderRadius: 16,
-    backgroundColor: S.white,
-    fontFamily: FONTS.bodyBold,
-    fontSize: 17,
-    color: S.ink,
-  },
-  primaryButton: {
-    minHeight: 54,
-    borderRadius: 27,
-    backgroundColor: S.action,
-    alignItems: "center",
-    justifyContent: "center",
-    ...solidShadow(S.actionShadow, 5),
-  },
-  primaryButtonText: { color: S.white, fontFamily: FONTS.bodyHeavy, fontSize: 17 },
-  formFootnote: { textAlign: "center", fontSize: 13, fontFamily: FONTS.bodyBold, color: S.inkSoft },
   errorText: { textAlign: "center", fontSize: 14, fontFamily: FONTS.bodyBold, color: S.alertInk },
 
   sentCard: {

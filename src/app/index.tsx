@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { ActivityIndicator, ScrollView, View } from "react-native";
 
 import { LoginForm } from "@/components/login-form";
+import { LoginIntro } from "@/components/login-intro";
 import { S, sunsetBackground } from "@/constants/soleil";
 import { computeFamilyCard } from "@/lib/family-dashboard";
 import { getPersistedFamilyId, listMyFamilies } from "@/lib/my-family";
@@ -14,6 +15,9 @@ export default function ConnexionScreen() {
   const [session, setSession] = useState<Session | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
   const [destination, setDestination] = useState<"/home" | "/family-choice" | null>(null);
+  // Jouée à chaque arrivée sur l'écran de connexion (docs/ecrans.md, écran 1) ; ce state n'est
+  // réinitialisé que si l'écran est remonté, donc elle ne rejoue pas à chaque re-render.
+  const [introDone, setIntroDone] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -72,6 +76,10 @@ export default function ConnexionScreen() {
 
   if (session && destination) {
     return <Redirect href={destination} />;
+  }
+
+  if (!introDone) {
+    return <LoginIntro onFinish={() => setIntroDone(true)} />;
   }
 
   return (
