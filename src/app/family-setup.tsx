@@ -487,7 +487,7 @@ function FamilleStep({
           <Text style={styles.inputLabel}>Nom de la famille</Text>
           <View style={styles.nameInputRow}>
             <Text style={styles.nameInputPrefix}>Famille</Text>
-            <TextInput value={surname} onChangeText={onSurname} placeholder="Chardaire" style={styles.nameInput} />
+            <TextInput value={surname} onChangeText={onSurname} placeholder="Dupont" style={styles.nameInput} />
           </View>
         </View>
 
